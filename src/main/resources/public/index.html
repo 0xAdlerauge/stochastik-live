@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stochastik Live — Real-Time Classroom Probability</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --surface-alt: #334155;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --primary: #38bdf8;
+            --primary-dark: #0284c7;
+            --accent: #34d399;
+            --danger: #f87171;
+            --radius: 14px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        header {
+            width: 100%;
+            max-width: 960px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--surface-alt);
+        }
+        .brand { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.02em; }
+        .brand span { color: var(--primary); }
+        .header-right { display: flex; align-items: center; gap: 0.65rem; }
+        .badge {
+            font-size: 0.75rem;
+            padding: 0.3rem 0.7rem;
+            border-radius: 999px;
+            background: var(--surface);
+            color: var(--muted);
+            border: 1px solid var(--surface-alt);
+        }
+        .lang-select {
+            width: auto;
+            padding: 0.3rem 0.6rem;
+            font-size: 0.8rem;
+            border-radius: 8px;
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--surface-alt);
+            cursor: pointer;
+        }
+        .container { width: 100%; max-width: 960px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--surface-alt);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+        }
+        h2 { font-size: 1.15rem; margin-bottom: 0.5rem; }
+        p.sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.25rem; line-height: 1.4; }
+        label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.35rem; margin-top: 0.9rem; }
+        input, select {
+            width: 100%;
+            padding: 0.75rem 0.9rem;
+            border-radius: 10px;
+            border: 1px solid var(--surface-alt);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 1rem;
+        }
+        input.code-input {
+            text-transform: uppercase;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 1.35rem;
+            letter-spacing: 0.2em;
+            text-align: center;
+        }
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 10px;
+            padding: 0.8rem 1.2rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: transform 0.08s ease, background 0.15s ease;
+        }
+        button:active { transform: scale(0.98); }
+        .btn-primary { background: var(--primary); color: #082f49; width: 100%; margin-top: 1.25rem; }
+        .btn-primary:hover { background: #7dd3fc; }
+        .btn-accent { background: var(--accent); color: #064e3b; }
+        .btn-secondary { background: var(--surface-alt); color: var(--text); }
+        .btn-secondary:hover { background: #475569; }
+        .hidden { display: none !important; }
+
+        .room-banner {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            background: var(--surface);
+            border: 1px solid var(--surface-alt);
+            border-radius: var(--radius);
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .room-code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: 0.18em;
+            color: var(--primary);
+        }
+        .actions-row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+        .controls-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            align-items: flex-end;
+            margin-bottom: 0.5rem;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .stat-box {
+            background: var(--bg);
+            border: 1px solid var(--surface-alt);
+            border-radius: 12px;
+            padding: 1rem;
+        }
+        .stat-label { font-size: 0.8rem; color: var(--muted); }
+        .stat-value { font-size: 1.65rem; font-weight: 800; margin-top: 0.25rem; }
+        .bar-group { margin-top: 1rem; }
+        .bar-header { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 0.35rem; }
+        .bar-track {
+            width: 100%;
+            height: 22px;
+            background: var(--bg);
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid var(--surface-alt);
+        }
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-dark), var(--primary));
+            transition: width 0.25s ease;
+        }
+        .bar-fill.accent { background: linear-gradient(90deg, #059669, var(--accent)); }
+        .toast {
+            position: fixed;
+            bottom: 1.25rem;
+            right: 1.25rem;
+            background: var(--surface-alt);
+            color: var(--text);
+            padding: 0.75rem 1.1rem;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary);
+            font-size: 0.9rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+        }
+        .status-dot {
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--accent);
+            margin-right: 6px;
+        }
+        .status-dot.offline { background: var(--danger); }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand">Stochastik<span>Live</span></div>
+    <div class="header-right">
+        <div class="badge" data-i18n="headerBadge">No sign-up · Ephemeral in-memory sessions</div>
+        <select id="lang-select" class="lang-select" aria-label="Language" onchange="setLanguage(this.value)">
+            <option value="en">EN</option>
+            <option value="es">ES</option>
+            <option value="de">DE</option>
+            <option value="fr">FR</option>
+            <option value="pl">PL</option>
+        </select>
+    </div>
+</header>
+
+<main class="container">
+    <!-- LOBBY -->
+    <section id="lobby-view" class="grid-2">
+        <div class="card">
+            <h2 data-i18n="joinTitle">Join a room (Student)</h2>
+            <p class="sub" data-i18n="joinSub">Enter the room code projected in class to submit live trials.</p>
+            <label for="join-code" data-i18n="roomCodeLabel">Room code</label>
+            <input id="join-code" class="code-input" maxlength="6" placeholder="AB12CD" autocomplete="off">
+            <button class="btn-primary" data-i18n="joinBtn" onclick="joinFromInput()">Join room</button>
+        </div>
+
+        <div class="card">
+            <h2 data-i18n="createTitle">Create experiment (Instructor)</h2>
+            <p class="sub" data-i18n="createSub">Launch an instant classroom session with live statistics and CSV export.</p>
+
+            <label for="exp-select" data-i18n="experimentLabel">Experiment</label>
+            <select id="exp-select" onchange="toggleExperimentConfig()">
+                <option value="coin-flip" data-i18n="optCoin">Coin Flip (Law of Large Numbers + 95% CI)</option>
+                <option value="monty-hall" data-i18n="optMonty">Monty Hall Problem (Stay vs. Switch)</option>
+                <option value="birthday-paradox" data-i18n="optBirthday">Birthday Paradox (MM-DD Collisions)</option>
+                <option value="configurable-urn" data-i18n="optUrn">Configurable Urn / Die (With or without replacement)</option>
+            </select>
+
+            <div id="cfg-coin">
+                <label for="coin-prob" data-i18n="coinProbLabel">True Heads probability (0.0 to 1.0)</label>
+                <input id="coin-prob" type="number" step="0.05" min="0" max="1" value="0.5">
+            </div>
+
+            <div id="cfg-urn" class="hidden">
+                <label for="urn-items" data-i18n="urnItemsLabel">Items in urn (comma-separated)</label>
+                <input id="urn-items" type="text" value="RED, RED, RED, BLUE">
+                <label for="urn-replace" data-i18n="urnModeLabel">Sampling mode</label>
+                <select id="urn-replace">
+                    <option value="true" data-i18n="urnWithRep">With replacement (independent)</option>
+                    <option value="false" data-i18n="urnWithoutRep">Without replacement (hypergeometric)</option>
+                </select>
+            </div>
+
+            <button class="btn-primary" data-i18n="createBtn" onclick="createSession()">Launch live room</button>
+        </div>
+    </section>
+
+    <!-- LIVE SESSION -->
+    <section id="room-view" class="hidden">
+        <div class="room-banner">
+            <div>
+                <div style="font-size:0.8rem; color:var(--muted);">
+                    <span id="conn-dot" class="status-dot"></span><span id="conn-text">Connected live</span> · <span id="room-exp-label"></span>
+                </div>
+                <div id="room-code-display" class="room-code">------</div>
+            </div>
+            <div class="actions-row">
+                <button class="btn-secondary" data-i18n="copyLinkBtn" onclick="copyInviteLink()">Copy link</button>
+                <button class="btn-secondary" data-i18n="exportCsvBtn" onclick="downloadCsv()">Export CSV</button>
+                <button class="btn-secondary" data-i18n="leaveBtn" onclick="leaveRoom()">Leave</button>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom:1.5rem;">
+            <h2 data-i18n="submitTrialTitle">Submit trial</h2>
+            <p class="sub" id="control-hint"></p>
+            <div id="experiment-controls" class="controls-bar"></div>
+        </div>
+
+        <div class="card">
+            <h2 data-i18n="resultsTitle">Aggregated classroom results</h2>
+            <div id="metrics-container"></div>
+        </div>
+    </section>
+</main>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+    const TRANSLATIONS = {
+        en: {
+            headerBadge: 'No sign-up · Ephemeral in-memory sessions',
+            joinTitle: 'Join a room (Student)',
+            joinSub: 'Enter the room code projected in class to submit live trials.',
+            roomCodeLabel: 'Room code',
+            joinBtn: 'Join room',
+            createTitle: 'Create experiment (Instructor)',
+            createSub: 'Launch an instant classroom session with live statistics and CSV export.',
+            experimentLabel: 'Experiment',
+            optCoin: 'Coin Flip (Law of Large Numbers + 95% CI)',
+            optMonty: 'Monty Hall Problem (Stay vs. Switch)',
+            optBirthday: 'Birthday Paradox (MM-DD Collisions)',
+            optUrn: 'Configurable Urn / Die (With or without replacement)',
+            coinProbLabel: 'True Heads probability (0.0 to 1.0)',
+            urnItemsLabel: 'Items in urn (comma-separated)',
+            urnModeLabel: 'Sampling mode',
+            urnWithRep: 'With replacement (independent)',
+            urnWithoutRep: 'Without replacement (hypergeometric)',
+            createBtn: 'Launch live room',
+            connected: 'Connected live',
+            disconnected: 'Disconnected',
+            copyLinkBtn: 'Copy link',
+            exportCsvBtn: 'Export CSV',
+            leaveBtn: 'Leave',
+            submitTrialTitle: 'Submit trial',
+            resultsTitle: 'Aggregated classroom results',
+            expNames: {
+                'coin-flip': 'Coin Flip',
+                'monty-hall': 'Monty Hall Problem',
+                'birthday-paradox': 'Birthday Paradox',
+                'configurable-urn': 'Configurable Urn'
+            },
+            coinHint: 'Flip the coin individually or in bursts to observe convergence.',
+            flip1: 'Flip 1 coin',
+            flip10: 'Flip 10 coins',
+            flip50: 'Flip 50 coins',
+            totalTrials: 'Total trials',
+            headsTails: 'Heads / Tails',
+            empiricalRate: 'Empirical rate',
+            ci95: '95% CI (Wald)',
+            observedHeads: 'Observed heads',
+            theoretical: 'Theoretical',
+            montyHint: 'Choose your strategy after an empty door is revealed: stay or switch?',
+            stay1: 'Stay (x1)',
+            switch1: 'Switch (x1)',
+            stay20: 'Stay (x20)',
+            switch20: 'Switch (x20)',
+            totalRounds: 'Total rounds',
+            staySuccess: 'Stay win rate (Theory 33.3%)',
+            switchSuccess: 'Switch win rate (Theory 66.7%)',
+            stayLabel: 'Stay',
+            switchLabel: 'Switch',
+            bdayHint: 'Enter only your birth month and day (no birth year or name).',
+            monthLabel: 'Month (1-12)',
+            dayLabel: 'Day (1-31)',
+            sendDateBtn: 'Submit date',
+            participants: 'Participants (n)',
+            collisions: 'Collisions detected',
+            theoCollision: 'Theoretical collision prob.',
+            matchingDates: 'Matching dates (MM-DD)',
+            noneYet: 'None yet',
+            urnHint: 'Draw items from the shared classroom urn.',
+            draw1: 'Draw 1 item',
+            draw10: 'Draw 10 items',
+            totalDraws: 'Total draws',
+            remaining: 'Remaining items',
+            replacement: 'Replacement',
+            yes: 'Yes',
+            no: 'No',
+            initialProb: 'Initial',
+            times: 'draws',
+            toastCopied: 'Room invite link copied to clipboard',
+            toastInvalidCode: 'Please enter a valid room code',
+            toastReconnecting: 'Reconnecting to room...'
+        },
+        es: {
+            headerBadge: 'Sin registro · Sesiones efímeras en memoria',
+            joinTitle: 'Unirse a una sala (Alumno)',
+            joinSub: 'Introduce el código proyectado en clase para enviar ensayos en tiempo real.',
+            roomCodeLabel: 'Código de sala',
+            joinBtn: 'Entrar a la sala',
+            createTitle: 'Crear experimento (Profesor)',
+            createSub: 'Abre una sala instantánea con métricas estadísticas y exportación CSV.',
+            experimentLabel: 'Experimento',
+            optCoin: 'Lanzamiento de moneda (Ley de Grandes Números + IC 95%)',
+            optMonty: 'Problema de Monty Hall (Quedarse vs. Cambiar)',
+            optBirthday: 'Paradoja del Cumpleaños (Colisiones MM-DD)',
+            optUrn: 'Urna / Dado configurable (Con o sin reemplazo)',
+            coinProbLabel: 'Probabilidad real de Cara (0.0 a 1.0)',
+            urnItemsLabel: 'Elementos en la urna (separados por comas)',
+            urnModeLabel: 'Modo de extracción',
+            urnWithRep: 'Con reemplazo (independiente)',
+            urnWithoutRep: 'Sin reemplazo (hipergeométrica)',
+            createBtn: 'Crear sala en vivo',
+            connected: 'Conectado en vivo',
+            disconnected: 'Desconectado',
+            copyLinkBtn: 'Copiar enlace',
+            exportCsvBtn: 'Exportar CSV',
+            leaveBtn: 'Salir',
+            submitTrialTitle: 'Enviar ensayo',
+            resultsTitle: 'Resultados acumulados de la clase',
+            expNames: {
+                'coin-flip': 'Lanzamiento de Moneda',
+                'monty-hall': 'Problema de Monty Hall',
+                'birthday-paradox': 'Paradoja del Cumpleaños',
+                'configurable-urn': 'Urna Configurable'
+            },
+            coinHint: 'Lanza la moneda individualmente o en ráfagas para observar la convergencia.',
+            flip1: 'Lanzar 1 moneda',
+            flip10: 'Lanzar 10 monedas',
+            flip50: 'Lanzar 50 monedas',
+            totalTrials: 'Tiradas totales',
+            headsTails: 'Caras / Cruces',
+            empiricalRate: 'Frecuencia empírica',
+            ci95: 'IC 95% (Wald)',
+            observedHeads: 'Caras observadas',
+            theoretical: 'Teórica',
+            montyHint: 'Elige tu estrategia tras abrirse una puerta vacía: ¿mantienes o cambias?',
+            stay1: 'Quedarse (x1)',
+            switch1: 'Cambiar (x1)',
+            stay20: 'Quedarse (x20)',
+            switch20: 'Cambiar (x20)',
+            totalRounds: 'Rondas totales',
+            staySuccess: 'Éxito Quedarse (Teórico 33.3%)',
+            switchSuccess: 'Éxito Cambiar (Teórico 66.7%)',
+            stayLabel: 'Quedarse',
+            switchLabel: 'Cambiar',
+            bdayHint: 'Introduce únicamente tu mes y día de nacimiento (sin año ni nombre).',
+            monthLabel: 'Mes (1-12)',
+            dayLabel: 'Día (1-31)',
+            sendDateBtn: 'Enviar fecha',
+            participants: 'Participantes (n)',
+            collisions: 'Colisiones detectadas',
+            theoCollision: 'Prob. teórica de colisión',
+            matchingDates: 'Fechas coincidentes (MM-DD)',
+            noneYet: 'Ninguna todavía',
+            urnHint: 'Extrae elementos de la urna compartida por toda la clase.',
+            draw1: 'Extraer 1 elemento',
+            draw10: 'Extraer 10 elementos',
+            totalDraws: 'Extracciones totales',
+            remaining: 'Elementos restantes',
+            replacement: 'Reemplazo',
+            yes: 'Sí',
+            no: 'No',
+            initialProb: 'Inicial',
+            times: 'veces',
+            toastCopied: 'Enlace de la sala copiado al portapapeles',
+            toastInvalidCode: 'Introduce un código de sala válido',
+            toastReconnecting: 'Reconectando con la sala...'
+        },
+        de: {
+            headerBadge: 'Ohne Anmeldung · Flüchtige In-Memory-Sitzungen',
+            joinTitle: 'Raum beitreten (Studierende)',
+            joinSub: 'Gib den projizierten Raumcode ein, um Versuche live zu senden.',
+            roomCodeLabel: 'Raumcode',
+            joinBtn: 'Raum betreten',
+            createTitle: 'Experiment erstellen (Lehrkraft)',
+            createSub: 'Starte einen Live-Klassenraum mit Statistik-Kennzahlen und CSV-Export.',
+            experimentLabel: 'Experiment',
+            optCoin: 'Münzwurf (Gesetz der großen Zahlen + 95%-KI)',
+            optMonty: 'Ziegenproblem / Monty Hall (Bleiben vs. Wechseln)',
+            optBirthday: 'Geburtstagsparadoxon (MM-TT-Kollisionen)',
+            optUrn: 'Konfigurierbare Urne / Würfel (Mit/ohne Zurücklegen)',
+            coinProbLabel: 'Wahre Wahrscheinlichkeit für Kopf (0.0 bis 1.0)',
+            urnItemsLabel: 'Elemente in der Urne (kommagetrennt)',
+            urnModeLabel: 'Ziehungsmodus',
+            urnWithRep: 'Mit Zurücklegen (unabhängig)',
+            urnWithoutRep: 'Ohne Zurücklegen (hypergeometrisch)',
+            createBtn: 'Live-Raum starten',
+            connected: 'Live verbunden',
+            disconnected: 'Getrennt',
+            copyLinkBtn: 'Link kopieren',
+            exportCsvBtn: 'CSV exportieren',
+            leaveBtn: 'Verlassen',
+            submitTrialTitle: 'Versuch senden',
+            resultsTitle: 'Gesammelte Klassenergebnisse',
+            expNames: {
+                'coin-flip': 'Münzwurf',
+                'monty-hall': 'Monty-Hall-Problem',
+                'birthday-paradox': 'Geburtstagsparadoxon',
+                'configurable-urn': 'Konfigurierbare Urne'
+            },
+            coinHint: 'Wirf die Münze einzeln oder in Serien, um die Konvergenz zu beobachten.',
+            flip1: '1 Münze werfen',
+            flip10: '10 Münzen werfen',
+            flip50: '50 Münzen werfen',
+            totalTrials: 'Würfe gesamt',
+            headsTails: 'Kopf / Zahl',
+            empiricalRate: 'Empirische Häufigkeit',
+            ci95: '95%-KI (Wald)',
+            observedHeads: 'Beobachtet Kopf',
+            theoretical: 'Theoretisch',
+            montyHint: 'Wähle deine Strategie nach dem Öffnen einer leeren Tür: bleiben oder wechseln?',
+            stay1: 'Bleiben (x1)',
+            switch1: 'Wechseln (x1)',
+            stay20: 'Bleiben (x20)',
+            switch20: 'Wechseln (x20)',
+            totalRounds: 'Runden gesamt',
+            staySuccess: 'Erfolg Bleiben (Theorie 33,3%)',
+            switchSuccess: 'Erfolg Wechseln (Theorie 66,7%)',
+            stayLabel: 'Bleiben',
+            switchLabel: 'Wechseln',
+            bdayHint: 'Gib nur Geburtsmonat und -tag ein (ohne Jahr oder Namen).',
+            monthLabel: 'Monat (1-12)',
+            dayLabel: 'Tag (1-31)',
+            sendDateBtn: 'Datum senden',
+            participants: 'Teilnehmende (n)',
+            collisions: 'Gefundene Kollisionen',
+            theoCollision: 'Theor. Kollisionswahrsch.',
+            matchingDates: 'Übereinstimmende Daten (MM-TT)',
+            noneYet: 'Noch keine',
+            urnHint: 'Ziehe Elemente aus der gemeinsamen Klassen-Urne.',
+            draw1: '1 Element ziehen',
+            draw10: '10 Elemente ziehen',
+            totalDraws: 'Ziehungen gesamt',
+            remaining: 'Verbleibende Elemente',
+            replacement: 'Zurücklegen',
+            yes: 'Ja',
+            no: 'Nein',
+            initialProb: 'Initial',
+            times: 'Züge',
+            toastCopied: 'Einladungslink in die Zwischenablage kopiert',
+            toastInvalidCode: 'Bitte gültigen Raumcode eingeben',
+            toastReconnecting: 'Verbindung wird wiederhergestellt...'
+        },
+        fr: {
+            headerBadge: 'Sans inscription · Sessions éphémères en mémoire',
+            joinTitle: 'Rejoindre une salle (Étudiant)',
+            joinSub: 'Saisissez le code projeté en classe pour envoyer vos essais en direct.',
+            roomCodeLabel: 'Code de la salle',
+            joinBtn: 'Entrer dans la salle',
+            createTitle: 'Créer une expérience (Enseignant)',
+            createSub: 'Ouvrez une salle instantanée avec statistiques en direct et export CSV.',
+            experimentLabel: 'Expérience',
+            optCoin: 'Lancer de pièce (Loi des grands nombres + IC 95%)',
+            optMonty: 'Problème de Monty Hall (Garder vs. Changer)',
+            optBirthday: 'Paradoxe des anniversaires (Collisions MM-JJ)',
+            optUrn: 'Urne / Dé configurable (Avec ou sans remise)',
+            coinProbLabel: 'Probabilité réelle de Pile (0.0 à 1.0)',
+            urnItemsLabel: 'Éléments dans l’urne (séparés par des virgules)',
+            urnModeLabel: 'Mode de tirage',
+            urnWithRep: 'Avec remise (indépendant)',
+            urnWithoutRep: 'Sans remise (hypergéométrique)',
+            createBtn: 'Lancer la salle en direct',
+            connected: 'Connecté en direct',
+            disconnected: 'Déconnecté',
+            copyLinkBtn: 'Copier le lien',
+            exportCsvBtn: 'Exporter CSV',
+            leaveBtn: 'Quitter',
+            submitTrialTitle: 'Envoyer un essai',
+            resultsTitle: 'Résultats cumulés de la classe',
+            expNames: {
+                'coin-flip': 'Lancer de pièce',
+                'monty-hall': 'Problème de Monty Hall',
+                'birthday-paradox': 'Paradoxe des anniversaires',
+                'configurable-urn': 'Urne configurable'
+            },
+            coinHint: 'Lancez la pièce individuellement ou par séries pour observer la convergence.',
+            flip1: 'Lancer 1 pièce',
+            flip10: 'Lancer 10 pièces',
+            flip50: 'Lancer 50 pièces',
+            totalTrials: 'Lancers totaux',
+            headsTails: 'Pile / Face',
+            empiricalRate: 'Fréquence empirique',
+            ci95: 'IC 95% (Wald)',
+            observedHeads: 'Pile observé',
+            theoretical: 'Théorique',
+            montyHint: 'Choisissez votre stratégie après ouverture d’une porte vide : garder ou changer ?',
+            stay1: 'Garder (x1)',
+            switch1: 'Changer (x1)',
+            stay20: 'Garder (x20)',
+            switch20: 'Changer (x20)',
+            totalRounds: 'Tours totaux',
+            staySuccess: 'Succès Garder (Théorie 33,3%)',
+            switchSuccess: 'Succès Changer (Théorie 66,7%)',
+            stayLabel: 'Garder',
+            switchLabel: 'Changer',
+            bdayHint: 'Indiquez uniquement votre mois et jour de naissance (sans année ni nom).',
+            monthLabel: 'Mois (1-12)',
+            dayLabel: 'Jour (1-31)',
+            sendDateBtn: 'Envoyer la date',
+            participants: 'Participants (n)',
+            collisions: 'Collisions détectées',
+            theoCollision: 'Prob. théorique de collision',
+            matchingDates: 'Dates identiques (MM-JJ)',
+            noneYet: 'Aucune pour l’instant',
+            urnHint: 'Tirez des éléments de l’urne partagée par la classe.',
+            draw1: 'Tirer 1 élément',
+            draw10: 'Tirer 10 éléments',
+            totalDraws: 'Tirages totaux',
+            remaining: 'Éléments restants',
+            replacement: 'Avec remise',
+            yes: 'Oui',
+            no: 'Non',
+            initialProb: 'Initiale',
+            times: 'tirages',
+            toastCopied: 'Lien d’invitation copié dans le presse-papiers',
+            toastInvalidCode: 'Veuillez saisir un code de salle valide',
+            toastReconnecting: 'Reconnexion à la salle...'
+        },
+        pl: {
+            headerBadge: 'Bez rejestracji · Ulotne sesje w pamięci',
+            joinTitle: 'Dołącz do pokoju (Student)',
+            joinSub: 'Wpisz kod wyświetlony na ekranie, aby wysyłać próby na żywo.',
+            roomCodeLabel: 'Kod pokoju',
+            joinBtn: 'Wejdź do pokoju',
+            createTitle: 'Utwórz eksperyment (Prowadzący)',
+            createSub: 'Uruchom sesję na żywo ze statystykami i eksportem do pliku CSV.',
+            experimentLabel: 'Eksperyment',
+            optCoin: 'Rzut monetą (Prawo wielkich liczb + 95% CI)',
+            optMonty: 'Paradoks Monty’ego Halla (Zostań vs. Zmień)',
+            optBirthday: 'Paradoks dnia urodzin (Kolizje MM-DD)',
+            optUrn: 'Konfigurowalna urna / kostka (Ze zwracaniem lub bez)',
+            coinProbLabel: 'Prawdziwe prawdopodobieństwo orła (0.0 do 1.0)',
+            urnItemsLabel: 'Elementy w urnie (oddzielone przecinkami)',
+            urnModeLabel: 'Tryb losowania',
+            urnWithRep: 'Ze zwracaniem (niezależne)',
+            urnWithoutRep: 'Bez zwracania (hipergeometryczne)',
+            createBtn: 'Uruchom pokój na żywo',
+            connected: 'Połączono na żywo',
+            disconnected: 'Rozłączono',
+            copyLinkBtn: 'Kopiuj link',
+            exportCsvBtn: 'Eksportuj CSV',
+            leaveBtn: 'Wyjdź',
+            submitTrialTitle: 'Wyślij próbę',
+            resultsTitle: 'Zbiorcze wyniki grupy',
+            expNames: {
+                'coin-flip': 'Rzut monetą',
+                'monty-hall': 'Paradoks Monty’ego Halla',
+                'birthday-paradox': 'Paradoks dnia urodzin',
+                'configurable-urn': 'Konfigurowalna urna'
+            },
+            coinHint: 'Rzucaj monetą pojedynczo lub seriami, aby obserwować zbieżność.',
+            flip1: 'Rzuć 1 monetą',
+            flip10: 'Rzuć 10 monetami',
+            flip50: 'Rzuć 50 monetami',
+            totalTrials: 'Łączna liczba rzutów',
+            headsTails: 'Orły / Reszki',
+            empiricalRate: 'Częstość empiryczna',
+            ci95: '95% CI (Wald)',
+            observedHeads: 'Zaobserwowane orły',
+            theoretical: 'Teoretyczne',
+            montyHint: 'Wybierz strategię po odsłonięciu pustych drzwi: zostajesz czy zmieniasz?',
+            stay1: 'Zostań (x1)',
+            switch1: 'Zmień (x1)',
+            stay20: 'Zostań (x20)',
+            switch20: 'Zmień (x20)',
+            totalRounds: 'Łączna liczba rund',
+            staySuccess: 'Wygrane Zostań (Teoria 33,3%)',
+            switchSuccess: 'Wygrane Zmień (Teoria 66,7%)',
+            stayLabel: 'Zostań',
+            switchLabel: 'Zmień',
+            bdayHint: 'Podaj tylko miesiąc i dzień urodzenia (bez roku i imienia).',
+            monthLabel: 'Miesiąc (1-12)',
+            dayLabel: 'Dzień (1-31)',
+            sendDateBtn: 'Wyślij datę',
+            participants: 'Uczestnicy (n)',
+            collisions: 'Wykryte kolizje',
+            theoCollision: 'Teoret. prawd. kolizji',
+            matchingDates: 'Powtarzające się daty (MM-DD)',
+            noneYet: 'Brak',
+            urnHint: 'Losuj elementy ze wspólnej urny grupowej.',
+            draw1: 'Wylosuj 1 element',
+            draw10: 'Wylosuj 10 elementów',
+            totalDraws: 'Łączna liczba losowań',
+            remaining: 'Pozostałe elementy',
+            replacement: 'Ze zwracaniem',
+            yes: 'Tak',
+            no: 'Nie',
+            initialProb: 'Początkowe',
+            times: 'losowań',
+            toastCopied: 'Link zaproszenia skopiowany do schowka',
+            toastInvalidCode: 'Wprowadź poprawny kod pokoju',
+            toastReconnecting: 'Ponowne łączenie z pokojem...'
+        }
+    };
+
+    let currentLang = 'en';
+    let socket = null;
+    let currentCode = null;
+    let currentExperimentId = null;
+    let lastSnapshot = null;
+
+    function t(key) {
+        return TRANSLATIONS[currentLang][key] || TRANSLATIONS.en[key] || key;
+    }
+
+    function detectInitialLanguage() {
+        const saved = localStorage.getItem('stochastik_lang');
+        if (saved && TRANSLATIONS[saved]) return saved;
+        const browserLang = (navigator.language || 'en').slice(0, 2).toLowerCase();
+        return TRANSLATIONS[browserLang] ? browserLang : 'en';
+    }
+
+    function setLanguage(lang) {
+        if (!TRANSLATIONS[lang]) return;
+        currentLang = lang;
+        localStorage.setItem('stochastik_lang', lang);
+        document.documentElement.lang = lang;
+        document.getElementById('lang-select').value = lang;
+
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (TRANSLATIONS[lang][key]) {
+                el.textContent = TRANSLATIONS[lang][key];
+            }
+        });
+
+        if (currentExperimentId) {
+            document.getElementById('room-exp-label').textContent = t('expNames')[currentExperimentId] || currentExperimentId;
+            renderControls(currentExperimentId);
+            if (lastSnapshot) renderMetrics(lastSnapshot);
+        }
+    }
+
+    function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function toggleExperimentConfig() {
+        const exp = document.getElementById('exp-select').value;
+        document.getElementById('cfg-coin').classList.toggle('hidden', exp !== 'coin-flip');
+        document.getElementById('cfg-urn').classList.toggle('hidden', exp !== 'configurable-urn');
+    }
+
+    async function createSession() {
+        const experimentId = document.getElementById('exp-select').value;
+        const body = { experimentId };
+
+        if (experimentId === 'coin-flip') {
+            body.parameter = parseFloat(document.getElementById('coin-prob').value);
+        } else if (experimentId === 'configurable-urn') {
+            body.items = document.getElementById('urn-items').value.split(',').map(s => s.trim()).filter(Boolean);
+            body.withReplacement = document.getElementById('urn-replace').value === 'true';
+        }
+
+        const res = await fetch('/api/sessions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+            showToast(data.error || 'Error');
+            return;
+        }
+        enterRoom(data.code, data.snapshot);
+    }
+
+    function joinFromInput() {
+        const code = document.getElementById('join-code').value.trim().toUpperCase();
+        if (code.length < 4) {
+            showToast(t('toastInvalidCode'));
+            return;
+        }
+        connectToRoom(code);
+    }
+
+    async function connectToRoom(code) {
+        const res = await fetch(`/api/sessions/${encodeURIComponent(code)}`);
+        const data = await res.json();
+        if (!res.ok) {
+            showToast(data.error || 'Session not found');
+            return;
+        }
+        enterRoom(code, data);
+    }
+
+    function enterRoom(code, initialSnapshot) {
+        currentCode = code.toUpperCase();
+        currentExperimentId = initialSnapshot.experimentId;
+        lastSnapshot = initialSnapshot;
+
+        const url = new URL(window.location);
+        url.searchParams.set('code', currentCode);
+        window.history.replaceState({}, '', url);
+
+        document.getElementById('lobby-view').classList.add('hidden');
+        document.getElementById('room-view').classList.remove('hidden');
+        document.getElementById('room-code-display').textContent = currentCode;
+        document.getElementById('room-exp-label').textContent = t('expNames')[currentExperimentId] || currentExperimentId;
+
+        renderControls(currentExperimentId);
+        renderMetrics(initialSnapshot);
+        openWebSocket(currentCode);
+    }
+
+    function openWebSocket(code) {
+        if (socket) socket.close();
+        const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        socket = new WebSocket(`${proto}//${window.location.host}/ws/sessions/${code}`);
+
+        socket.onopen = () => {
+            document.getElementById('conn-dot').classList.remove('offline');
+            document.getElementById('conn-text').textContent = t('connected');
+        };
+        socket.onclose = () => {
+            document.getElementById('conn-dot').classList.add('offline');
+            document.getElementById('conn-text').textContent = t('disconnected');
+        };
+        socket.onmessage = (event) => {
+            const msg = JSON.parse(event.data);
+            if (msg.type === 'snapshot') {
+                lastSnapshot = msg.data;
+                renderMetrics(msg.data);
+            } else if (msg.type === 'error') {
+                showToast(msg.message);
+            }
+        };
+    }
+
+    function sendTrial(payload) {
+        if (!socket || socket.readyState !== WebSocket.OPEN) {
+            showToast(t('toastReconnecting'));
+            return;
+        }
+        socket.send(JSON.stringify(payload));
+    }
+
+    function renderControls(expId) {
+        const box = document.getElementById('experiment-controls');
+        const hint = document.getElementById('control-hint');
+
+        if (expId === 'coin-flip') {
+            hint.textContent = t('coinHint');
+            box.innerHTML = `
+                <button class="btn-accent" onclick="sendTrial({flips: 1})">${t('flip1')}</button>
+                <button class="btn-secondary" onclick="sendTrial({flips: 10})">${t('flip10')}</button>
+                <button class="btn-secondary" onclick="sendTrial({flips: 50})">${t('flip50')}</button>
+            `;
+        } else if (expId === 'monty-hall') {
+            hint.textContent = t('montyHint');
+            box.innerHTML = `
+                <button class="btn-secondary" onclick="sendTrial({strategy: 'STAY', rounds: 1})">${t('stay1')}</button>
+                <button class="btn-accent" onclick="sendTrial({strategy: 'SWITCH', rounds: 1})">${t('switch1')}</button>
+                <button class="btn-secondary" onclick="sendTrial({strategy: 'STAY', rounds: 20})">${t('stay20')}</button>
+                <button class="btn-secondary" onclick="sendTrial({strategy: 'SWITCH', rounds: 20})">${t('switch20')}</button>
+            `;
+        } else if (expId === 'birthday-paradox') {
+            hint.textContent = t('bdayHint');
+            box.innerHTML = `
+                <div>
+                    <label for="b-month" style="margin-top:0">${t('monthLabel')}</label>
+                    <input id="b-month" type="number" min="1" max="12" value="5" style="width:110px">
+                </div>
+                <div>
+                    <label for="b-day" style="margin-top:0">${t('dayLabel')}</label>
+                    <input id="b-day" type="number" min="1" max="31" value="14" style="width:110px">
+                </div>
+                <button class="btn-accent" onclick="submitBirthday()">${t('sendDateBtn')}</button>
+            `;
+        } else if (expId === 'configurable-urn') {
+            hint.textContent = t('urnHint');
+            box.innerHTML = `
+                <button class="btn-accent" onclick="sendTrial({draws: 1})">${t('draw1')}</button>
+                <button class="btn-secondary" onclick="sendTrial({draws: 10})">${t('draw10')}</button>
+            `;
+        }
+    }
+
+    function submitBirthday() {
+        const month = parseInt(document.getElementById('b-month').value, 10);
+        const day = parseInt(document.getElementById('b-day').value, 10);
+        sendTrial({ month, day });
+    }
+
+    function pct(val) {
+        return (val * 100).toFixed(2) + '%';
+    }
+
+    function renderMetrics(snapshot) {
+        const m = snapshot.metrics;
+        const container = document.getElementById('metrics-container');
+
+        if (snapshot.experimentId === 'coin-flip') {
+            container.innerHTML = `
+                <div class="stats-grid">
+                    <div class="stat-box"><div class="stat-label">${t('totalTrials')}</div><div class="stat-value">${m.trials}</div></div>
+                    <div class="stat-box"><div class="stat-label">${t('headsTails')}</div><div class="stat-value">${m.heads} / ${m.tails}</div></div>
+                    <div class="stat-box"><div class="stat-label">${t('empiricalRate')}</div><div class="stat-value">${pct(m.empiricalHeadsRate)}</div></div>
+                    <div class="stat-box"><div class="stat-label">${t('ci95')}</div><div class="stat-value" style="font-size:1.15rem">[${pct(m.ci95Lower)}, ${pct(m.ci95Upper)}]</div></div>
+                </div>
+                <div class="bar-group">
+                    <div class="bar-header"><span>${t('observedHeads')} (${pct(m.empiricalHeadsRate)})</span><span>${t('theoretical')}: ${pct(m.theoreticalHeadsProbability)}</span></div>
+                    <div class="bar-track"><div class="bar-fill" style="width:${m.empiricalHeadsRate * 100}%"></div></div>
+                </div>
+            `;
+        } else if (snapshot.experimentId === 'monty-hall') {
+            container.innerHTML = `
+                <div class="stats-grid">
+                    <div class="stat-box"><div class="stat-label">${t('totalRounds')}</div><div class="stat-value">${m.totalTrials}</div></div>
+                    <div class="stat-box"><div class="stat-label">${t('staySuccess')}</div><div class="stat-value">${pct(m.stayWinRate)}</div></div>
+                    <div class="stat-box"><div class="stat-label">${t('switchSuccess')}</div><div class="stat-value" style="color:var(--accent)">${pct(m.switchWinRate)}</div></div>
+                </div>
+                <div class="bar-group">
+                    <div class="bar-header"><span>${t('stayLabel')} (${m.stayWins}/${m.stayTrials})</span><span>${pct(m.stayWinRate)}</span></div>
+                    <div class="bar-track"><div class="bar-fill" style="width:${m.stayWinRate * 100}%"></div></div>
+                </div>
+                <div class="bar-group">
+                    <div class="bar-header"><span>${t('switchLabel')} (${m.switchWins}/${m.switchTrials})</span><span>${pct(m.switchWinRate)}</span></div>
+                    <div class="bar-track"><div class="bar-fill accent" style="width:${m.switchWinRate * 100}%"></div></div>
+                </div>
+            `;
+        } else if (snapshot.experimentId === 'birthday-paradox') {
+            const matches = m.matchingDates.length ? m.matchingDates.join(', ') : t('noneYet');
+            container.innerHTML = `
+                <div class="stats-grid">
+                    <div class="stat-box"><div class="stat-label">${t('participants')}</div><div class="stat-value">${m.submissions}</div></div>
+                    <div class="stat-box"><div class="stat-label">${t('collisions')}</div><div class="stat-value" style="color:${m.hasCollision ? 'var(--accent)' : 'var(--text)'}">${m.collisionsDetected}</div></div>
+                    <div class="stat-box"><div class="stat-label">${t('theoCollision')}</div><div class="stat-value">${pct(m.theoreticalCollisionProbability)}</div></div>
+                </div>
+                <p style="margin-top:0.75rem; color:var(--muted);">${t('matchingDates')}: <strong style="color:var(--text)">${matches}</strong></p>
+            `;
+        } else if (snapshot.experimentId === 'configurable-urn') {
+            const entries = Object.entries(m.counts);
+            const bars = entries.map(([label, count]) => {
+                const emp = m.empiricalRates[label] || 0;
+                const theo = m.initialTheoreticalProbabilities[label] || 0;
+                return `
+                    <div class="bar-group">
+                        <div class="bar-header"><span>${label} (${count} ${t('times')} · ${pct(emp)})</span><span>${t('initialProb')}: ${pct(theo)}</span></div>
+                        <div class="bar-track"><div class="bar-fill" style="width:${emp * 100}%"></div></div>
+                    </div>
+                `;
+            }).join('');
+            container.innerHTML = `
+                <div class="stats-grid">
+                    <div class="stat-box"><div class="stat-label">${t('totalDraws')}</div><div class="stat-value">${m.totalDraws}</div></div>
+                    <div class="stat-box"><div class="stat-label">${t('remaining')}</div><div class="stat-value">${m.remainingItems}</div></div>
+                    <div class="stat-box"><div class="stat-label">${t('replacement')}</div><div class="stat-value">${m.withReplacement ? t('yes') : t('no')}</div></div>
+                </div>
+                ${bars}
+            `;
+        }
+    }
+
+    function copyInviteLink() {
+        navigator.clipboard.writeText(window.location.href);
+        showToast(t('toastCopied'));
+    }
+
+    function downloadCsv() {
+        window.location.href = `/api/sessions/${encodeURIComponent(currentCode)}/export.csv`;
+    }
+
+    function leaveRoom() {
+        if (socket) socket.close();
+        const url = new URL(window.location);
+        url.searchParams.delete('code');
+        window.history.replaceState({}, '', url);
+        document.getElementById('room-view').classList.add('hidden');
+        document.getElementById('lobby-view').classList.remove('hidden');
+    }
+
+    setLanguage(detectInitialLanguage());
+
+    const initialCode = new URLSearchParams(window.location.search).get('code');
+    if (initialCode) {
+        connectToRoom(initialCode);
+    }
+</script>
+</body>
+</html>
