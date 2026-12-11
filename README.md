@@ -81,39 +81,27 @@ flowchart LR
 ## Mathematical Models & Formulas
 
 ### 1. Biased / Fair Coin Flip (`coin-flip`)
+Demonstrates the **Law of Large Numbers** and asymptotic confidence estimation for a Bernoulli parameter $p \in [0, 1]$ across $n$ independent trials with $k$ observed heads:
 
-Demonstrates the Law of Large Numbers and asymptotic confidence estimation for a Bernoulli parameter $p \in [0, 1]$ across $n$ independent trials with $k$ observed heads:
-
-$$
-\hat{p} = \frac{k}{n}, \qquad
-\text{CI}_{95\%} = \left[ \max\left(0,\, \hat{p} - z_{0.975}\sqrt{\frac{\hat{p}(1-\hat{p})}{n}}\right),\; \min\left(1,\, \hat{p} + z_{0.975}\sqrt{\frac{\hat{p}(1-\hat{p})}{n}}\right) \right]
-$$
+$$\hat{p} = \frac{k}{n}, \qquad \text{CI}_{95\%} = \left[ \max\left(0,\, \hat{p} - z_{0.975}\sqrt{\frac{\hat{p}(1-\hat{p})}{n}}\right),\; \min\left(1,\, \hat{p} + z_{0.975}\sqrt{\frac{\hat{p}(1-\hat{p})}{n}}\right) \right]$$
 
 where $z_{0.975} \approx 1.959964$.
 
 ### 2. Monty Hall Problem (`monty-hall`)
+Simulates the classic conditional probability paradox over 3 doors (1 car, 2 goats) comparing the two pure strategies:
 
-Simulates the classic conditional probability paradox over 3 doors (1 car, 2 goats), comparing the two pure strategies:
-
-$$
-P(\text{Win} \mid \text{Stay}) = \frac{1}{3} \approx 33.33\%, \qquad
-P(\text{Win} \mid \text{Switch}) = \frac{2}{3} \approx 66.67\%
-$$
+$$P(\text{Win} \mid \text{Stay}) = \frac{1}{3} \approx 33.33\%, \qquad P(\text{Win} \mid \text{Switch}) = \frac{2}{3} \approx 66.67\%$$
 
 ### 3. Birthday Paradox (`birthday-paradox`)
+Collects anonymous `(month, day)` pairs (discarding birth year and personal identifiers) over a 365-day calendar ($N = 365$, normalizing Feb 29 to Feb 28). For $n$ submitted students, the theoretical probability of at least one shared birthday is:
 
-Collects anonymous (month, day) pairs (discarding birth year and personal identifiers) over a 365-day calendar ($N = 365$, normalizing Feb 29 to Feb 28). For $n$ submitted students, the theoretical probability of at least one shared birthday is:
-
-$$
-P(\text{Collision} \mid n) = 1 - \prod_{i=0}^{n-1} \frac{365 - i}{365} \quad (\text{for } n \le 365,\; 1 \text{ otherwise})
-$$
+$$P(\text{Collision} \mid n) = 1 - \prod_{i=0}^{n-1} \frac{365 - i}{365} \quad (\text{for } n \le 365;\; 1 \text{ otherwise})$$
 
 ### 4. Configurable Urn / Die (`configurable-urn`)
-
 Models discrete categorical sampling from an initial multiset of size $M$ containing $m_c$ items of category $c$:
 
-* **With replacement:** Independent multinomial trials with constant probability $P(X = c) = \dfrac{m_c}{M}$.
-* **Without replacement:** Sequential hypergeometric depletion, where the remaining inventory updates after every draw until $M_{\text{remaining}} = 0$.
+* **With replacement:** Independent multinomial trials with constant probability $P(X = c) = \frac{m_c}{M}$.
+* **Without replacement:** Sequential hypergeometric depletion where remaining inventory updates after every draw until $M_{\text{remaining}} = 0$.
 
 ---
 
