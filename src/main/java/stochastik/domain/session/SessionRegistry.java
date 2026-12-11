@@ -1,7 +1,10 @@
 package stochastik.domain.session;
 
+import stochastik.domain.experiment.BirthdayParadoxEngine;
 import stochastik.domain.experiment.CoinFlipEngine;
+import stochastik.domain.experiment.ConfigurableUrnEngine;
 import stochastik.domain.experiment.ExperimentEngine;
+import stochastik.domain.experiment.MontyHallEngine;
 
 import java.security.SecureRandom;
 import java.time.Clock;
@@ -86,6 +89,9 @@ public class SessionRegistry {
 
         return switch (spec.experimentId()) {
             case CoinFlipEngine.ID -> new CoinFlipEngine(spec.parameter(), rng);
+            case MontyHallEngine.ID -> new MontyHallEngine(rng);
+            case BirthdayParadoxEngine.ID -> new BirthdayParadoxEngine();
+            case ConfigurableUrnEngine.ID -> new ConfigurableUrnEngine(spec.items(), spec.withReplacement(), rng);
             default -> throw new IllegalArgumentException("Unsupported experiment: " + spec.experimentId());
         };
     }

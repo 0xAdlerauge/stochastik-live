@@ -111,6 +111,22 @@ class SessionRegistryAndConcurrencyTest {
         assertEquals(finalMetrics.trials(), finalMetrics.heads() + finalMetrics.tails());
     }
 
+    @Test
+    void supportsAllFourExperimentEnginesThroughSessions() {
+        var clock = Clock.fixed(Instant.parse("2026-12-11T10:00:00Z"), ZoneOffset.UTC);
+        var registry = new SessionRegistry(clock, Duration.ofMinutes(15));
+
+        var coin = registry.createSession(ExperimentSpec.fairCoin(), 1L);
+        var monty = registry.createSession(ExperimentSpec.montyHall(), 2L);
+        var birthday = registry.createSession(ExperimentSpec.birthdayParadox(), null);
+        var die = registry.createSession(ExperimentSpec.standardDie(), 3L);
+
+        assertEquals("coin-flip", coin.snapshot().experimentId());
+        assertEquals("monty-hall", monty.snapshot().experimentId());
+        assertEquals("birthday-paradox", birthday.snapshot().experimentId());
+        assertEquals("configurable-urn", die.snapshot().experimentId());
+    }
+
     /**
      * Deterministic test Clock that lets tests advance time without sleeping.
      */
