@@ -1,6 +1,6 @@
 <div align="center">
   <img src="docs/assets/STOLOGO.png" alt="Stochastik Live Emblem" width="210" />
-  <h1>Stochastik Live 🎲📊</h1>
+  <h1>Stochastik Live 📊</h1>
   <p><strong>Real-Time Classroom Probability & Statistics</strong></p>
 
 [![CI](https://github.com/0xAdlerauge/stochastik-live/actions/workflows/ci.yml/badge.svg)](https://github.com/0xAdlerauge/stochastik-live/actions/workflows/ci.yml)
@@ -8,7 +8,7 @@
 [![Javalin 6](https://img.shields.io/badge/Javalin-6.4-0082B4)](https://javalin.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-34d399.svg)](LICENSE)
 
-<h3> <a href="https://stochastik-live.onrender.com">Launch Live App (stochastik-live.onrender.com)</a></h3>
+<h3> <a href="[https://stochastik-live.onrender.com](https://stochastik-live.onrender.com)">Launch Live App (stochastik-live.onrender.com)</a></h3>
 </div>
 
 <table>
@@ -28,34 +28,36 @@
 ## Key Features
 
 * **Dual Role Experience (`Host` vs. `Student`):**
-    * **Instructor (Projector View):** Auto-generated SVG QR code, room lock/pause toggle (`X-Host-Token` authenticated), toggleable theoretical reference values (allowing students to hypothesize before revealing theory), and Excel-ready UTF-8 BOM CSV export.
-    * **Student (Mobile Controller):** Touch-first interactive controls (3D CSS coin flip, interactive 3-door Monty Hall game, `MM-DD` birthday picker, animated urn) with haptic feedback.
+  * **Instructor (Projector View):** Auto-generated SVG QR code, room lock/pause toggle (`X-Host-Token` authenticated), toggleable theoretical reference values (allowing students to hypothesize before revealing theory), and Excel-ready UTF-8 BOM CSV export.
+  * **Student (Mobile Controller):** Touch-first interactive controls (3D CSS coin flip, interactive 3-door Monty Hall game, `MM-DD` birthday picker, animated urn) with haptic feedback.
 * **Privacy-First Ephemeral Architecture:** No user accounts, cookies, or persistent databases. Sessions live strictly in memory with granular per-room locking and automatic TTL eviction ([ADR-001](docs/architecture/ADR-001-ephemeral-sessions-and-privacy.md)).
 * **European Multi-Language UI (i18n):** Instant client-side switching with SVG flags in **English (`EN`)**, **Spanish (`ES`)**, **German (`DE`)**, **French (`FR`)**, and **Polish (`PL`)**.
 * **Zero-Build PWA Frontend:** Self-contained HTML5/CSS3/Vanilla JS (`manifest.json` + animated mathematical SVG background) served directly by Javalin.
 
 ---
 
-## 🏛 System Architecture
+## 🏛️ System Architecture
 
 The application enforces strict separation between the pure statistical domain (`stochastik.domain`) and the HTTP/WebSocket transport layer (`stochastik.web`).
+
+### High-Level Component Flow
 
 ```mermaid
 flowchart LR
     subgraph Clients["Classroom Clients"]
-        T["🖥️ Instructor Browser<br/>(Projector + Host Token)"]
-        S["📱 Student Browsers<br/>(Mobile / QR Join)"]
+        T["Instructor Browser\n(Projector + Host Token)"]
+        S["Student Browsers\n(Mobile / QR Join)"]
     end
 
     subgraph Web["stochastik.web (Javalin 6)"]
-        REST["REST API<br/>POST /api/sessions<br/>POST /toggle-lock<br/>GET /export.csv"]
-        WS["WebSocket Hub<br/>/ws/sessions/{code}"]
+        REST["REST API\nPOST /api/sessions\nPOST /toggle-lock\nGET /export.csv"]
+        WS["WebSocket Hub\n/ws/sessions/{code}"]
     end
 
     subgraph Domain["stochastik.domain (Pure Java 21)"]
-        REG["SessionRegistry<br/>(ConcurrentHashMap + TTL Evictor)"]
-        SES["ClassroomSession<br/>(Per-Room Lock)"]
-        ENG["ExperimentEngine<br/>• CoinFlipEngine<br/>• MontyHallEngine<br/>• BirthdayParadoxEngine<br/>• ConfigurableUrnEngine"]
+        REG["SessionRegistry\n(ConcurrentHashMap + TTL Evictor)"]
+        SES["ClassroomSession\n(Per-Room Lock)"]
+        ENG["ExperimentEngine\n• CoinFlipEngine\n• MontyHallEngine\n• BirthdayParadoxEngine\n• ConfigurableUrnEngine"]
     end
 
     T -- "HTTP POST / CSV" --> REST
@@ -67,10 +69,104 @@ flowchart LR
     SES --> ENG
 ```
 
-### Architecture Decision Records & Diagrams
+### Domain Class Diagram
 
-* [Class Diagram](docs/architecture/class-diagram.md)
-* [Live Trial Sequence Diagram](docs/architecture/sequence-diagram.md)
+```mermaid
+classDiagram
+    class SessionRegistry {
+        -ConcurrentHashMap~String, ClassroomSession~ sessions
+        -Clock clock
+        -Duration sessionTtl
+        +createSession(ExperimentConfig) CreatedSession
+        +findSession(String code) Optional~ClassroomSession~
+        +evictExpired() int
+    }
+
+    class ClassroomSession {
+        -String roomCode
+        -String hostTokenHash
+        -boolean locked
+        -ReentrantLock lock
+        +submitTrial(TrialInput) ExperimentSnapshot
+        +toggleLock(String hostToken) boolean
+        +snapshot() ExperimentSnapshot
+        +exportCsv() String
+    }
+
+    class ExperimentEngine {
+        <<interface>>
+        +recordTrial(TrialInput) void
+        +snapshot() ExperimentSnapshot
+        +exportCsvRows() List~String~
+    }
+
+    class CoinFlipEngine {
+        -double biasProbability
+        -long trials
+        -long heads
+    }
+
+    class MontyHallEngine {
+        -long stayWins
+        -long stayTotal
+        -long switchWins
+        -long switchTotal
+    }
+
+    class BirthdayParadoxEngine {
+        -int[] dayCounts
+        -int totalSubmissions
+        -int collisions
+    }
+
+    class ConfigurableUrnEngine {
+        -Map~String, Integer~ initialCounts
+        -Map~String, Integer~ remainingCounts
+        -boolean withReplacement
+    }
+
+    SessionRegistry "1" *-- "*" ClassroomSession : manages
+    ClassroomSession "1" *-- "1" ExperimentEngine : delegates
+    ExperimentEngine <|.. CoinFlipEngine
+    ExperimentEngine <|.. MontyHallEngine
+    ExperimentEngine <|.. BirthdayParadoxEngine
+    ExperimentEngine <|.. ConfigurableUrnEngine
+```
+
+### Live Trial Sequence Diagram
+
+```mermaid
+sequenceDiagram
+    actor Student as Student Browser
+    participant WS as Javalin WebSocket Hub
+    participant Reg as SessionRegistry
+    participant Ses as ClassroomSession
+    participant Eng as ExperimentEngine
+    actor Host as Instructor Projector
+
+    Student->>WS: JSON TrialInput {experimentType, payload}
+    WS->>Reg: findSession(roomCode)
+    Reg-->>WS: Optional<ClassroomSession>
+    WS->>Ses: submitTrial(trialInput)
+    activate Ses
+    Ses->>Ses: lock.lock() & verify !locked
+    Ses->>Eng: recordTrial(trialInput)
+    Eng-->>Ses: updated state
+    Ses->>Eng: snapshot()
+    Eng-->>Ses: ExperimentSnapshot
+    Ses->>Ses: lock.unlock()
+    deactivate Ses
+    Ses-->>WS: ExperimentSnapshot
+    par Real-Time Broadcast
+        WS-->>Student: JSON Snapshot (ack + live metrics)
+        WS-->>Host: JSON Snapshot (live chart update)
+    end
+```
+
+### Architecture Decision Records
+
+* [Class Diagram (Standalone Doc)](docs/architecture/class-diagram.md)
+* [Live Trial Sequence Diagram (Standalone Doc)](docs/architecture/sequence-diagram.md)
 * [ADR-001: Ephemeral in-memory sessions & privacy](docs/architecture/ADR-001-ephemeral-sessions-and-privacy.md)
 * [ADR-002: Per-session locking & injectable Clock](docs/architecture/ADR-002-session-concurrency.md)
 * [ADR-003: Domain decoupling](docs/architecture/ADR-003-domain-decoupling.md)
@@ -114,12 +210,10 @@ Models discrete categorical sampling from an initial multiset of size $M$ contai
 ## Running Locally & Deployment
 
 ### Prerequisites
-
-* Java 21 (JDK 21+)
-* Maven 3.9+ (or the included `./mvnw` wrapper)
+* **Java 21** (JDK 21+)
+* **Maven 3.9+** (or the included `./mvnw` wrapper)
 
 ### Run Tests & Start Server
-
 ```bash
 # Execute all unit & WebSocket integration tests
 mvn test
@@ -129,7 +223,6 @@ mvn compile exec:java -Dexec.mainClass="stochastik.web.StochastikServer"
 ```
 
 ### Build Fat-JAR & Docker Image
-
 ```bash
 mvn package
 docker build -t stochastik-live .
@@ -138,7 +231,7 @@ docker run -p 8080:8080 stochastik-live
 
 ---
 
-## 📁 Project Structure 
+## 📁 Project Structure
 
 ```text
 stochastik-live/
@@ -158,6 +251,7 @@ stochastik-live/
 
 ---
 
-## 📄 License 
+## Artwork & License
 
-MIT — see [LICENSE](LICENSE).
+* **Visual Assets Disclosure:** The project emblem (`docs/assets/STOLOGO.png`) and the illustrative tarot card banner (`docs/assets/STOTAROT.png`) were generated using AI image generation tools specifically for this repository.
+* **License:** MIT — see [LICENSE](LICENSE).
