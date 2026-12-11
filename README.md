@@ -1,6 +1,6 @@
 <div align="center">
   <img src="docs/assets/STOLOGO.png" alt="Stochastik Live Emblem" width="210" />
-  <h1>Stochastik Live 📊</h1>
+  <h1>Stochastik Live 🎲📊</h1>
   <p><strong>Real-Time Classroom Probability & Statistics</strong></p>
 
 [![CI](https://github.com/0xAdlerauge/stochastik-live/actions/workflows/ci.yml/badge.svg)](https://github.com/0xAdlerauge/stochastik-live/actions/workflows/ci.yml)
@@ -8,7 +8,8 @@
 [![Javalin 6](https://img.shields.io/badge/Javalin-6.4-0082B4)](https://javalin.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-34d399.svg)](LICENSE)
 
-<h3> <a href="[https://stochastik-live.onrender.com](https://stochastik-live.onrender.com)">Launch Live App (stochastik-live.onrender.com)</a></h3>
+### 🚀 [Launch Live App (stochastik-live.onrender.com)](https://stochastik-live.onrender.com)
+
 </div>
 
 <table>
