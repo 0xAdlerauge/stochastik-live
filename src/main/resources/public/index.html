@@ -2,944 +2,305 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Stochastik Live — Real-Time Classroom Probability</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#090d16">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="/manifest.json">
+    <title>Stochastik Live</title>
     <style>
-        :root {
-            --bg: #0f172a;
-            --surface: #1e293b;
-            --surface-alt: #334155;
-            --text: #f8fafc;
-            --muted: #94a3b8;
-            --primary: #38bdf8;
-            --primary-dark: #0284c7;
-            --accent: #34d399;
-            --danger: #f87171;
-            --radius: 14px;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-            padding: 1.5rem;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-        header {
-            width: 100%;
-            max-width: 960px;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 0.75rem;
-            margin-bottom: 2rem;
-            padding-bottom: 1rem;
-            border-bottom: 1px solid var(--surface-alt);
-        }
-        .brand { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.02em; }
-        .brand span { color: var(--primary); }
-        .header-right { display: flex; align-items: center; gap: 0.65rem; }
-        .badge {
-            font-size: 0.75rem;
-            padding: 0.3rem 0.7rem;
-            border-radius: 999px;
-            background: var(--surface);
-            color: var(--muted);
-            border: 1px solid var(--surface-alt);
-        }
-        .lang-select {
-            width: auto;
-            padding: 0.3rem 0.6rem;
-            font-size: 0.8rem;
-            border-radius: 8px;
-            background: var(--surface);
-            color: var(--text);
-            border: 1px solid var(--surface-alt);
-            cursor: pointer;
-        }
-        .container { width: 100%; max-width: 960px; }
-        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
-        .card {
-            background: var(--surface);
-            border: 1px solid var(--surface-alt);
-            border-radius: var(--radius);
-            padding: 1.5rem;
-        }
-        h2 { font-size: 1.15rem; margin-bottom: 0.5rem; }
-        p.sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.25rem; line-height: 1.4; }
-        label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.35rem; margin-top: 0.9rem; }
-        input, select {
-            width: 100%;
-            padding: 0.75rem 0.9rem;
-            border-radius: 10px;
-            border: 1px solid var(--surface-alt);
-            background: var(--bg);
-            color: var(--text);
-            font-size: 1rem;
-        }
-        input.code-input {
-            text-transform: uppercase;
-            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-            font-size: 1.35rem;
-            letter-spacing: 0.2em;
-            text-align: center;
-        }
-        button {
-            cursor: pointer;
-            border: none;
-            border-radius: 10px;
-            padding: 0.8rem 1.2rem;
-            font-size: 0.95rem;
-            font-weight: 600;
-            transition: transform 0.08s ease, background 0.15s ease;
-        }
-        button:active { transform: scale(0.98); }
-        .btn-primary { background: var(--primary); color: #082f49; width: 100%; margin-top: 1.25rem; }
-        .btn-primary:hover { background: #7dd3fc; }
-        .btn-accent { background: var(--accent); color: #064e3b; }
-        .btn-secondary { background: var(--surface-alt); color: var(--text); }
-        .btn-secondary:hover { background: #475569; }
-        .hidden { display: none !important; }
-
-        .room-banner {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 1rem;
-            background: var(--surface);
-            border: 1px solid var(--surface-alt);
-            border-radius: var(--radius);
-            padding: 1.25rem 1.5rem;
-            margin-bottom: 1.5rem;
-        }
-        .room-code {
-            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-            font-size: 2.2rem;
-            font-weight: 800;
-            letter-spacing: 0.18em;
-            color: var(--primary);
-        }
-        .actions-row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-        .controls-bar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.75rem;
-            align-items: flex-end;
-            margin-bottom: 0.5rem;
-        }
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-            gap: 1rem;
-            margin-bottom: 1.5rem;
-        }
-        .stat-box {
-            background: var(--bg);
-            border: 1px solid var(--surface-alt);
-            border-radius: 12px;
-            padding: 1rem;
-        }
-        .stat-label { font-size: 0.8rem; color: var(--muted); }
-        .stat-value { font-size: 1.65rem; font-weight: 800; margin-top: 0.25rem; }
-        .bar-group { margin-top: 1rem; }
-        .bar-header { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 0.35rem; }
-        .bar-track {
-            width: 100%;
-            height: 22px;
-            background: var(--bg);
-            border-radius: 999px;
-            overflow: hidden;
-            border: 1px solid var(--surface-alt);
-        }
-        .bar-fill {
-            height: 100%;
-            background: linear-gradient(90deg, var(--primary-dark), var(--primary));
-            transition: width 0.25s ease;
-        }
-        .bar-fill.accent { background: linear-gradient(90deg, #059669, var(--accent)); }
-        .toast {
-            position: fixed;
-            bottom: 1.25rem;
-            right: 1.25rem;
-            background: var(--surface-alt);
-            color: var(--text);
-            padding: 0.75rem 1.1rem;
-            border-radius: 10px;
-            border-left: 4px solid var(--primary);
-            font-size: 0.9rem;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.35);
-        }
-        .status-dot {
-            display: inline-block;
-            width: 9px;
-            height: 9px;
-            border-radius: 50%;
-            background: var(--accent);
-            margin-right: 6px;
-        }
-        .status-dot.offline { background: var(--danger); }
+        :root{--bg:#090d16;--bg2:#0f172a;--glass:rgba(30,41,59,.55);--line:rgba(125,211,252,.22);--tx:#f1f5f9;--mu:#8fa3bd;--p:#38bdf8;--a:#34d399;--w:#fbbf24;--r:#f87171}
+        *{box-sizing:border-box;margin:0;padding:0}
+        html,body{min-height:100%}
+        body{font-family:"Segoe UI",Inter,system-ui,sans-serif;color:var(--tx);background:radial-gradient(1200px 700px at 15% -10%,#14233f,transparent),var(--bg);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow-x:hidden}
+        #bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+        #bg rect{animation:drift 90s linear infinite}
+        @keyframes drift{to{transform:translate(-320px,-320px)}}
+        header{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;gap:12px}
+        .brand{font-weight:800;font-size:1.35rem;letter-spacing:-.02em}.brand b{color:var(--p)}
+        .brand small{display:block;font-weight:400;font-size:.72rem;color:var(--mu);letter-spacing:0}
+        main{padding:0 22px 40px;max-width:1500px;margin:auto}
+        .card{background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 0 0 1px rgba(56,189,248,.05),0 12px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06)}
+        h2{font-size:1.05rem;margin-bottom:12px}
+        label{display:block;color:var(--mu);font-size:.82rem;margin:12px 0 5px}
+        input,select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(9,13,22,.7);color:var(--tx);font-size:1rem}
+        input:focus,select:focus,button:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+        .chk{display:flex;align-items:center;gap:10px;margin-top:14px;color:var(--tx);font-size:.95rem}.chk input{width:20px;height:20px}
+        button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:14px;padding:12px 18px;font-weight:700;color:var(--tx);background:rgba(51,65,85,.6);transition:transform .1s,box-shadow .2s,background .2s}
+        button:hover{box-shadow:0 0 18px rgba(56,189,248,.25)}button:active{transform:scale(.95)}
+        button:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
+        .pri{background:linear-gradient(135deg,#0ea5e9,#38bdf8);color:#04202e;border:0}.ok{background:linear-gradient(135deg,#10b981,#34d399);color:#03271c;border:0}
+        .wide{width:100%;margin-top:16px}.hid{display:none!important}
+        .lobby{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:22px;max-width:980px;margin:6vh auto 0}
+        .code-in{font:800 1.8rem ui-monospace,Consolas,monospace;letter-spacing:.3em;text-align:center;text-transform:uppercase}
+        .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px;color:var(--mu);font-size:.9rem}
+        .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--a);margin-right:6px;box-shadow:0 0 8px var(--a)}.dot.off{background:var(--r);box-shadow:0 0 8px var(--r)}
+        /* host */
+        .host{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:22px}
+        @media(max-width:900px){.host{grid-template-columns:1fr}}
+        .side{display:flex;flex-direction:column;gap:18px}
+        .big{font:800 clamp(3rem,7vw,5.2rem)/1 ui-monospace,Consolas,monospace;letter-spacing:.14em;color:var(--p);text-shadow:0 0 30px rgba(56,189,248,.45);margin:6px 0 14px}
+        .qr{background:#fff;border-radius:14px;padding:6px;width:min(100%,260px);margin:10px auto 0;display:block}.qr svg{display:block;width:100%}
+        .ctrls{display:grid;gap:10px}
+        #viz{min-height:420px}
+        .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+        .st{background:rgba(9,13,22,.55);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.st small{color:var(--mu);font-size:.78rem}.st div{font-size:1.7rem;font-weight:800;margin-top:2px}
+        .pairs{display:flex;justify-content:space-around;gap:16px;align-items:flex-end;padding-top:26px}
+        .pr{flex:1;max-width:210px;text-align:center}.pr>span{display:block;margin-top:8px;font-weight:700}
+        .cols{height:var(--ch,240px);display:flex;gap:8px;align-items:flex-end;border-bottom:2px solid var(--line)}
+        .col{flex:1;position:relative;height:var(--h);min-height:3px;background:linear-gradient(var(--c),color-mix(in srgb,var(--c) 45%,#000));border-radius:10px 10px 0 0;transition:height .7s cubic-bezier(.2,.9,.3,1)}
+        .col b{position:absolute;top:-22px;left:0;right:0;font-size:.85rem}
+        .col.th{background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(255,255,255,.12) 6px 12px);border:2px dashed var(--c);border-bottom:0}
+        .col.q{height:30px!important;min-height:30px}
+        .lg{display:flex;gap:16px;justify-content:center;margin-top:12px;color:var(--mu);font-size:.8rem;align-items:center}.lg i{width:14px;height:14px;border-radius:4px;background:var(--p)}.lg i.o{background:none;border:2px dashed var(--p)}
+        .doors,.doors3{display:flex;gap:14px;justify-content:center;margin:6px 0 18px}
+        .door{width:86px;height:130px;perspective:500px;position:relative;border-radius:8px 8px 0 0;background:#0b1220;border:2px solid var(--line);display:grid;place-items:center;font-size:2.2rem}
+        .door .lf{position:absolute;inset:0;background:linear-gradient(135deg,#7c4a1d,#a8672a);border-radius:6px 6px 0 0;transform-origin:left;transition:transform .5s;display:grid;place-items:center;font:800 1.6rem ui-monospace,monospace;color:#fde68a}
+        .door.open .lf{transform:rotateY(-105deg)}
+        .doors{margin-bottom:38px}.doors .door{cursor:pointer}.door .yr{position:absolute;bottom:-24px;left:50%;transform:translateX(-50%);font:700 .72rem 'Segoe UI',sans-serif;color:var(--p);display:none;white-space:nowrap}
+        .door.pick{border-color:var(--p);box-shadow:0 0 20px var(--p)}.door.pick .yr{display:block}.door.win{box-shadow:0 0 26px var(--a);border-color:var(--a)}
+        .jar{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;padding:16px;border:2px solid var(--line);border-radius:10px 10px 70px 70px;margin-bottom:12px;min-height:90px;align-content:flex-end}
+        .ball{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff9,transparent 40%),var(--c);box-shadow:inset -3px -4px 6px rgba(0,0,0,.35);animation:pop .4s}
+        @keyframes pop{from{transform:scale(0)}}
+        .cards{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
+        .cal{width:84px;border-radius:12px;overflow:hidden;text-align:center;background:#fff;color:#0f172a;box-shadow:0 0 22px rgba(52,211,153,.5);animation:pop .5s}
+        .cal i{display:block;background:var(--r);color:#fff;font-style:normal;font-size:.75rem;font-weight:700;padding:3px}.cal b{display:block;font-size:2rem;padding:4px 0}
+        .mu{color:var(--mu)}
+        /* student */
+        .stu{max-width:520px;margin:auto;display:flex;flex-direction:column;gap:16px}
+        .banner{background:rgba(251,191,36,.15);border:1px solid var(--w);color:var(--w);border-radius:16px;padding:14px;text-align:center;font-weight:700;animation:pulse 2s infinite}
+        @keyframes pulse{50%{box-shadow:0 0 22px rgba(251,191,36,.4)}}
+        .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.pad.two{grid-template-columns:1fr 1fr}
+        .pad button{padding:22px 8px;font-size:1.15rem;border-radius:18px}
+        .coinw{perspective:700px;display:grid;place-items:center;margin:8px 0 18px}
+        .coin{width:130px;height:130px;position:relative;transform-style:preserve-3d}
+        .coin.spin{animation:flip 1s cubic-bezier(.3,.7,.3,1)}
+        @keyframes flip{to{transform:rotateY(1440deg)}}
+        .face{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;font:800 2.8rem Georgia,serif;color:#78350f;background:radial-gradient(circle at 35% 30%,#fef08a,#f59e0b 60%,#b45309);border:6px solid #fcd34d;backface-visibility:hidden}.face.b{transform:rotateY(180deg)}
+        .mg,.dg{display:grid;gap:8px}.mg{grid-template-columns:repeat(4,1fr)}.dg{grid-template-columns:repeat(7,1fr)}
+        .mg button,.dg button{padding:12px 0;border-radius:12px;font-size:.95rem}.dg button{padding:10px 0}
+        button.sel{background:var(--p);color:#04202e;box-shadow:0 0 16px var(--p)}
+        .urn{display:block;margin:0 auto 14px;width:160px}.urn.shake{animation:shake .6s}
+        @keyframes shake{20%{transform:rotate(-8deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-5deg)}80%{transform:rotate(4deg)}}
+        /* lang */
+        .lang{position:relative}.lang>button{display:flex;align-items:center;gap:8px;padding:8px 12px}
+        .menu{position:absolute;right:0;top:calc(100% + 6px);background:#0f172a;border:1px solid var(--line);border-radius:14px;padding:6px;min-width:170px;z-index:20;box-shadow:0 14px 40px #000a}
+        .menu button{width:100%;display:flex;gap:10px;align-items:center;border:0;background:none;text-align:left;padding:9px 10px;font-weight:600}.menu button:hover{background:rgba(56,189,248,.14)}
+        .fl{width:26px;height:17px;border-radius:3px;box-shadow:0 0 0 1px #fff3;flex:none}
+        #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1e293b;border:1px solid var(--p);padding:11px 20px;border-radius:14px;z-index:30;font-weight:600;max-width:90vw}
+        @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
     </style>
 </head>
 <body>
-
+<svg id="bg" aria-hidden="true"><defs><pattern id="pt" width="320" height="320" patternUnits="userSpaceOnUse"><g fill="none" stroke="#7dd3fc" stroke-width="1.3" opacity=".11" stroke-linecap="round"><circle cx="50" cy="55" r="26"/><circle cx="50" cy="55" r="19"/><path d="M42 55h16M50 47v16" opacity=".6"/><rect x="190" y="30" width="46" height="46" rx="9" transform="rotate(14 213 53)"/><g fill="#7dd3fc" stroke="none" transform="rotate(14 213 53)"><circle cx="200" cy="42" r="3"/><circle cx="213" cy="53" r="3"/><circle cx="226" cy="64" r="3"/></g><circle cx="80" cy="180" r="16"/><circle cx="116" cy="196" r="16"/><circle cx="96" cy="222" r="16"/><path d="M84 174a7 7 0 0 1 7-5" opacity=".7"/><path d="M180 270c25 0 20-72 55-72s30 72 55 72M170 270h130" /><path d="M235 198v72" stroke-dasharray="3 5"/></g><g fill="#a5d8ff" opacity=".13" font-family="Georgia,serif" font-size="30"><text x="140" y="140">Σ</text><text x="250" y="130">π</text><text x="20" y="300">μ</text><text x="260" y="310" font-size="22">σ</text><text x="30" y="130" font-size="19">P(A|B)</text><text x="150" y="215" font-size="19" font-style="italic">x̄</text></g></pattern></defs><rect x="-320" y="-320" width="calc(100% + 640px)" height="calc(100% + 640px)" fill="url(#pt)" style="width:calc(100vw + 640px);height:calc(100vh + 640px)"/></svg>
 <header>
-    <div class="brand">Stochastik<span>Live</span></div>
-    <div class="header-right">
-        <div class="badge" data-i18n="headerBadge">No sign-up · Ephemeral in-memory sessions</div>
-        <select id="lang-select" class="lang-select" aria-label="Language" onchange="setLanguage(this.value)">
-            <option value="en">EN</option>
-            <option value="es">ES</option>
-            <option value="de">DE</option>
-            <option value="fr">FR</option>
-            <option value="pl">PL</option>
-        </select>
-    </div>
+    <div class="brand">Stochastik<b>Live</b><small id="tag"></small></div>
+    <div class="lang"><button id="lb" aria-haspopup="true"></button><div class="menu hid" id="lm"></div></div>
 </header>
-
-<main class="container">
-    <!-- LOBBY -->
-    <section id="lobby-view" class="grid-2">
-        <div class="card">
-            <h2 data-i18n="joinTitle">Join a room (Student)</h2>
-            <p class="sub" data-i18n="joinSub">Enter the room code projected in class to submit live trials.</p>
-            <label for="join-code" data-i18n="roomCodeLabel">Room code</label>
-            <input id="join-code" class="code-input" maxlength="6" placeholder="AB12CD" autocomplete="off">
-            <button class="btn-primary" data-i18n="joinBtn" onclick="joinFromInput()">Join room</button>
-        </div>
-
-        <div class="card">
-            <h2 data-i18n="createTitle">Create experiment (Instructor)</h2>
-            <p class="sub" data-i18n="createSub">Launch an instant classroom session with live statistics and CSV export.</p>
-
-            <label for="exp-select" data-i18n="experimentLabel">Experiment</label>
-            <select id="exp-select" onchange="toggleExperimentConfig()">
-                <option value="coin-flip" data-i18n="optCoin">Coin Flip (Law of Large Numbers + 95% CI)</option>
-                <option value="monty-hall" data-i18n="optMonty">Monty Hall Problem (Stay vs. Switch)</option>
-                <option value="birthday-paradox" data-i18n="optBirthday">Birthday Paradox (MM-DD Collisions)</option>
-                <option value="configurable-urn" data-i18n="optUrn">Configurable Urn / Die (With or without replacement)</option>
-            </select>
-
-            <div id="cfg-coin">
-                <label for="coin-prob" data-i18n="coinProbLabel">True Heads probability (0.0 to 1.0)</label>
-                <input id="coin-prob" type="number" step="0.05" min="0" max="1" value="0.5">
-            </div>
-
-            <div id="cfg-urn" class="hidden">
-                <label for="urn-items" data-i18n="urnItemsLabel">Items in urn (comma-separated)</label>
-                <input id="urn-items" type="text" value="RED, RED, RED, BLUE">
-                <label for="urn-replace" data-i18n="urnModeLabel">Sampling mode</label>
-                <select id="urn-replace">
-                    <option value="true" data-i18n="urnWithRep">With replacement (independent)</option>
-                    <option value="false" data-i18n="urnWithoutRep">Without replacement (hypergeometric)</option>
-                </select>
-            </div>
-
-            <button class="btn-primary" data-i18n="createBtn" onclick="createSession()">Launch live room</button>
-        </div>
-    </section>
-
-    <!-- LIVE SESSION -->
-    <section id="room-view" class="hidden">
-        <div class="room-banner">
-            <div>
-                <div style="font-size:0.8rem; color:var(--muted);">
-                    <span id="conn-dot" class="status-dot"></span><span id="conn-text">Connected live</span> · <span id="room-exp-label"></span>
-                </div>
-                <div id="room-code-display" class="room-code">------</div>
-            </div>
-            <div class="actions-row">
-                <button class="btn-secondary" data-i18n="copyLinkBtn" onclick="copyInviteLink()">Copy link</button>
-                <button class="btn-secondary" data-i18n="exportCsvBtn" onclick="downloadCsv()">Export CSV</button>
-                <button class="btn-secondary" data-i18n="leaveBtn" onclick="leaveRoom()">Leave</button>
-            </div>
-        </div>
-
-        <div class="card" style="margin-bottom:1.5rem;">
-            <h2 data-i18n="submitTrialTitle">Submit trial</h2>
-            <p class="sub" id="control-hint"></p>
-            <div id="experiment-controls" class="controls-bar"></div>
-        </div>
-
-        <div class="card">
-            <h2 data-i18n="resultsTitle">Aggregated classroom results</h2>
-            <div id="metrics-container"></div>
-        </div>
-    </section>
-</main>
-
-<div id="toast" class="toast hidden"></div>
-
+<main id="app"></main>
+<div id="toast" class="hid" role="status"></div>
 <script>
-    const TRANSLATIONS = {
-        en: {
-            headerBadge: 'No sign-up · Ephemeral in-memory sessions',
-            joinTitle: 'Join a room (Student)',
-            joinSub: 'Enter the room code projected in class to submit live trials.',
-            roomCodeLabel: 'Room code',
-            joinBtn: 'Join room',
-            createTitle: 'Create experiment (Instructor)',
-            createSub: 'Launch an instant classroom session with live statistics and CSV export.',
-            experimentLabel: 'Experiment',
-            optCoin: 'Coin Flip (Law of Large Numbers + 95% CI)',
-            optMonty: 'Monty Hall Problem (Stay vs. Switch)',
-            optBirthday: 'Birthday Paradox (MM-DD Collisions)',
-            optUrn: 'Configurable Urn / Die (With or without replacement)',
-            coinProbLabel: 'True Heads probability (0.0 to 1.0)',
-            urnItemsLabel: 'Items in urn (comma-separated)',
-            urnModeLabel: 'Sampling mode',
-            urnWithRep: 'With replacement (independent)',
-            urnWithoutRep: 'Without replacement (hypergeometric)',
-            createBtn: 'Launch live room',
-            connected: 'Connected live',
-            disconnected: 'Disconnected',
-            copyLinkBtn: 'Copy link',
-            exportCsvBtn: 'Export CSV',
-            leaveBtn: 'Leave',
-            submitTrialTitle: 'Submit trial',
-            resultsTitle: 'Aggregated classroom results',
-            expNames: {
-                'coin-flip': 'Coin Flip',
-                'monty-hall': 'Monty Hall Problem',
-                'birthday-paradox': 'Birthday Paradox',
-                'configurable-urn': 'Configurable Urn'
-            },
-            coinHint: 'Flip the coin individually or in bursts to observe convergence.',
-            flip1: 'Flip 1 coin',
-            flip10: 'Flip 10 coins',
-            flip50: 'Flip 50 coins',
-            totalTrials: 'Total trials',
-            headsTails: 'Heads / Tails',
-            empiricalRate: 'Empirical rate',
-            ci95: '95% CI (Wald)',
-            observedHeads: 'Observed heads',
-            theoretical: 'Theoretical',
-            montyHint: 'Choose your strategy after an empty door is revealed: stay or switch?',
-            stay1: 'Stay (x1)',
-            switch1: 'Switch (x1)',
-            stay20: 'Stay (x20)',
-            switch20: 'Switch (x20)',
-            totalRounds: 'Total rounds',
-            staySuccess: 'Stay win rate (Theory 33.3%)',
-            switchSuccess: 'Switch win rate (Theory 66.7%)',
-            stayLabel: 'Stay',
-            switchLabel: 'Switch',
-            bdayHint: 'Enter only your birth month and day (no birth year or name).',
-            monthLabel: 'Month (1-12)',
-            dayLabel: 'Day (1-31)',
-            sendDateBtn: 'Submit date',
-            participants: 'Participants (n)',
-            collisions: 'Collisions detected',
-            theoCollision: 'Theoretical collision prob.',
-            matchingDates: 'Matching dates (MM-DD)',
-            noneYet: 'None yet',
-            urnHint: 'Draw items from the shared classroom urn.',
-            draw1: 'Draw 1 item',
-            draw10: 'Draw 10 items',
-            totalDraws: 'Total draws',
-            remaining: 'Remaining items',
-            replacement: 'Replacement',
-            yes: 'Yes',
-            no: 'No',
-            initialProb: 'Initial',
-            times: 'draws',
-            toastCopied: 'Room invite link copied to clipboard',
-            toastInvalidCode: 'Please enter a valid room code',
-            toastReconnecting: 'Reconnecting to room...'
-        },
-        es: {
-            headerBadge: 'Sin registro · Sesiones efímeras en memoria',
-            joinTitle: 'Unirse a una sala (Alumno)',
-            joinSub: 'Introduce el código proyectado en clase para enviar ensayos en tiempo real.',
-            roomCodeLabel: 'Código de sala',
-            joinBtn: 'Entrar a la sala',
-            createTitle: 'Crear experimento (Profesor)',
-            createSub: 'Abre una sala instantánea con métricas estadísticas y exportación CSV.',
-            experimentLabel: 'Experimento',
-            optCoin: 'Lanzamiento de moneda (Ley de Grandes Números + IC 95%)',
-            optMonty: 'Problema de Monty Hall (Quedarse vs. Cambiar)',
-            optBirthday: 'Paradoja del Cumpleaños (Colisiones MM-DD)',
-            optUrn: 'Urna / Dado configurable (Con o sin reemplazo)',
-            coinProbLabel: 'Probabilidad real de Cara (0.0 a 1.0)',
-            urnItemsLabel: 'Elementos en la urna (separados por comas)',
-            urnModeLabel: 'Modo de extracción',
-            urnWithRep: 'Con reemplazo (independiente)',
-            urnWithoutRep: 'Sin reemplazo (hipergeométrica)',
-            createBtn: 'Crear sala en vivo',
-            connected: 'Conectado en vivo',
-            disconnected: 'Desconectado',
-            copyLinkBtn: 'Copiar enlace',
-            exportCsvBtn: 'Exportar CSV',
-            leaveBtn: 'Salir',
-            submitTrialTitle: 'Enviar ensayo',
-            resultsTitle: 'Resultados acumulados de la clase',
-            expNames: {
-                'coin-flip': 'Lanzamiento de Moneda',
-                'monty-hall': 'Problema de Monty Hall',
-                'birthday-paradox': 'Paradoja del Cumpleaños',
-                'configurable-urn': 'Urna Configurable'
-            },
-            coinHint: 'Lanza la moneda individualmente o en ráfagas para observar la convergencia.',
-            flip1: 'Lanzar 1 moneda',
-            flip10: 'Lanzar 10 monedas',
-            flip50: 'Lanzar 50 monedas',
-            totalTrials: 'Tiradas totales',
-            headsTails: 'Caras / Cruces',
-            empiricalRate: 'Frecuencia empírica',
-            ci95: 'IC 95% (Wald)',
-            observedHeads: 'Caras observadas',
-            theoretical: 'Teórica',
-            montyHint: 'Elige tu estrategia tras abrirse una puerta vacía: ¿mantienes o cambias?',
-            stay1: 'Quedarse (x1)',
-            switch1: 'Cambiar (x1)',
-            stay20: 'Quedarse (x20)',
-            switch20: 'Cambiar (x20)',
-            totalRounds: 'Rondas totales',
-            staySuccess: 'Éxito Quedarse (Teórico 33.3%)',
-            switchSuccess: 'Éxito Cambiar (Teórico 66.7%)',
-            stayLabel: 'Quedarse',
-            switchLabel: 'Cambiar',
-            bdayHint: 'Introduce únicamente tu mes y día de nacimiento (sin año ni nombre).',
-            monthLabel: 'Mes (1-12)',
-            dayLabel: 'Día (1-31)',
-            sendDateBtn: 'Enviar fecha',
-            participants: 'Participantes (n)',
-            collisions: 'Colisiones detectadas',
-            theoCollision: 'Prob. teórica de colisión',
-            matchingDates: 'Fechas coincidentes (MM-DD)',
-            noneYet: 'Ninguna todavía',
-            urnHint: 'Extrae elementos de la urna compartida por toda la clase.',
-            draw1: 'Extraer 1 elemento',
-            draw10: 'Extraer 10 elementos',
-            totalDraws: 'Extracciones totales',
-            remaining: 'Elementos restantes',
-            replacement: 'Reemplazo',
-            yes: 'Sí',
-            no: 'No',
-            initialProb: 'Inicial',
-            times: 'veces',
-            toastCopied: 'Enlace de la sala copiado al portapapeles',
-            toastInvalidCode: 'Introduce un código de sala válido',
-            toastReconnecting: 'Reconectando con la sala...'
-        },
-        de: {
-            headerBadge: 'Ohne Anmeldung · Flüchtige In-Memory-Sitzungen',
-            joinTitle: 'Raum beitreten (Studierende)',
-            joinSub: 'Gib den projizierten Raumcode ein, um Versuche live zu senden.',
-            roomCodeLabel: 'Raumcode',
-            joinBtn: 'Raum betreten',
-            createTitle: 'Experiment erstellen (Lehrkraft)',
-            createSub: 'Starte einen Live-Klassenraum mit Statistik-Kennzahlen und CSV-Export.',
-            experimentLabel: 'Experiment',
-            optCoin: 'Münzwurf (Gesetz der großen Zahlen + 95%-KI)',
-            optMonty: 'Ziegenproblem / Monty Hall (Bleiben vs. Wechseln)',
-            optBirthday: 'Geburtstagsparadoxon (MM-TT-Kollisionen)',
-            optUrn: 'Konfigurierbare Urne / Würfel (Mit/ohne Zurücklegen)',
-            coinProbLabel: 'Wahre Wahrscheinlichkeit für Kopf (0.0 bis 1.0)',
-            urnItemsLabel: 'Elemente in der Urne (kommagetrennt)',
-            urnModeLabel: 'Ziehungsmodus',
-            urnWithRep: 'Mit Zurücklegen (unabhängig)',
-            urnWithoutRep: 'Ohne Zurücklegen (hypergeometrisch)',
-            createBtn: 'Live-Raum starten',
-            connected: 'Live verbunden',
-            disconnected: 'Getrennt',
-            copyLinkBtn: 'Link kopieren',
-            exportCsvBtn: 'CSV exportieren',
-            leaveBtn: 'Verlassen',
-            submitTrialTitle: 'Versuch senden',
-            resultsTitle: 'Gesammelte Klassenergebnisse',
-            expNames: {
-                'coin-flip': 'Münzwurf',
-                'monty-hall': 'Monty-Hall-Problem',
-                'birthday-paradox': 'Geburtstagsparadoxon',
-                'configurable-urn': 'Konfigurierbare Urne'
-            },
-            coinHint: 'Wirf die Münze einzeln oder in Serien, um die Konvergenz zu beobachten.',
-            flip1: '1 Münze werfen',
-            flip10: '10 Münzen werfen',
-            flip50: '50 Münzen werfen',
-            totalTrials: 'Würfe gesamt',
-            headsTails: 'Kopf / Zahl',
-            empiricalRate: 'Empirische Häufigkeit',
-            ci95: '95%-KI (Wald)',
-            observedHeads: 'Beobachtet Kopf',
-            theoretical: 'Theoretisch',
-            montyHint: 'Wähle deine Strategie nach dem Öffnen einer leeren Tür: bleiben oder wechseln?',
-            stay1: 'Bleiben (x1)',
-            switch1: 'Wechseln (x1)',
-            stay20: 'Bleiben (x20)',
-            switch20: 'Wechseln (x20)',
-            totalRounds: 'Runden gesamt',
-            staySuccess: 'Erfolg Bleiben (Theorie 33,3%)',
-            switchSuccess: 'Erfolg Wechseln (Theorie 66,7%)',
-            stayLabel: 'Bleiben',
-            switchLabel: 'Wechseln',
-            bdayHint: 'Gib nur Geburtsmonat und -tag ein (ohne Jahr oder Namen).',
-            monthLabel: 'Monat (1-12)',
-            dayLabel: 'Tag (1-31)',
-            sendDateBtn: 'Datum senden',
-            participants: 'Teilnehmende (n)',
-            collisions: 'Gefundene Kollisionen',
-            theoCollision: 'Theor. Kollisionswahrsch.',
-            matchingDates: 'Übereinstimmende Daten (MM-TT)',
-            noneYet: 'Noch keine',
-            urnHint: 'Ziehe Elemente aus der gemeinsamen Klassen-Urne.',
-            draw1: '1 Element ziehen',
-            draw10: '10 Elemente ziehen',
-            totalDraws: 'Ziehungen gesamt',
-            remaining: 'Verbleibende Elemente',
-            replacement: 'Zurücklegen',
-            yes: 'Ja',
-            no: 'Nein',
-            initialProb: 'Initial',
-            times: 'Züge',
-            toastCopied: 'Einladungslink in die Zwischenablage kopiert',
-            toastInvalidCode: 'Bitte gültigen Raumcode eingeben',
-            toastReconnecting: 'Verbindung wird wiederhergestellt...'
-        },
-        fr: {
-            headerBadge: 'Sans inscription · Sessions éphémères en mémoire',
-            joinTitle: 'Rejoindre une salle (Étudiant)',
-            joinSub: 'Saisissez le code projeté en classe pour envoyer vos essais en direct.',
-            roomCodeLabel: 'Code de la salle',
-            joinBtn: 'Entrer dans la salle',
-            createTitle: 'Créer une expérience (Enseignant)',
-            createSub: 'Ouvrez une salle instantanée avec statistiques en direct et export CSV.',
-            experimentLabel: 'Expérience',
-            optCoin: 'Lancer de pièce (Loi des grands nombres + IC 95%)',
-            optMonty: 'Problème de Monty Hall (Garder vs. Changer)',
-            optBirthday: 'Paradoxe des anniversaires (Collisions MM-JJ)',
-            optUrn: 'Urne / Dé configurable (Avec ou sans remise)',
-            coinProbLabel: 'Probabilité réelle de Pile (0.0 à 1.0)',
-            urnItemsLabel: 'Éléments dans l’urne (séparés par des virgules)',
-            urnModeLabel: 'Mode de tirage',
-            urnWithRep: 'Avec remise (indépendant)',
-            urnWithoutRep: 'Sans remise (hypergéométrique)',
-            createBtn: 'Lancer la salle en direct',
-            connected: 'Connecté en direct',
-            disconnected: 'Déconnecté',
-            copyLinkBtn: 'Copier le lien',
-            exportCsvBtn: 'Exporter CSV',
-            leaveBtn: 'Quitter',
-            submitTrialTitle: 'Envoyer un essai',
-            resultsTitle: 'Résultats cumulés de la classe',
-            expNames: {
-                'coin-flip': 'Lancer de pièce',
-                'monty-hall': 'Problème de Monty Hall',
-                'birthday-paradox': 'Paradoxe des anniversaires',
-                'configurable-urn': 'Urne configurable'
-            },
-            coinHint: 'Lancez la pièce individuellement ou par séries pour observer la convergence.',
-            flip1: 'Lancer 1 pièce',
-            flip10: 'Lancer 10 pièces',
-            flip50: 'Lancer 50 pièces',
-            totalTrials: 'Lancers totaux',
-            headsTails: 'Pile / Face',
-            empiricalRate: 'Fréquence empirique',
-            ci95: 'IC 95% (Wald)',
-            observedHeads: 'Pile observé',
-            theoretical: 'Théorique',
-            montyHint: 'Choisissez votre stratégie après ouverture d’une porte vide : garder ou changer ?',
-            stay1: 'Garder (x1)',
-            switch1: 'Changer (x1)',
-            stay20: 'Garder (x20)',
-            switch20: 'Changer (x20)',
-            totalRounds: 'Tours totaux',
-            staySuccess: 'Succès Garder (Théorie 33,3%)',
-            switchSuccess: 'Succès Changer (Théorie 66,7%)',
-            stayLabel: 'Garder',
-            switchLabel: 'Changer',
-            bdayHint: 'Indiquez uniquement votre mois et jour de naissance (sans année ni nom).',
-            monthLabel: 'Mois (1-12)',
-            dayLabel: 'Jour (1-31)',
-            sendDateBtn: 'Envoyer la date',
-            participants: 'Participants (n)',
-            collisions: 'Collisions détectées',
-            theoCollision: 'Prob. théorique de collision',
-            matchingDates: 'Dates identiques (MM-JJ)',
-            noneYet: 'Aucune pour l’instant',
-            urnHint: 'Tirez des éléments de l’urne partagée par la classe.',
-            draw1: 'Tirer 1 élément',
-            draw10: 'Tirer 10 éléments',
-            totalDraws: 'Tirages totaux',
-            remaining: 'Éléments restants',
-            replacement: 'Avec remise',
-            yes: 'Oui',
-            no: 'Non',
-            initialProb: 'Initiale',
-            times: 'tirages',
-            toastCopied: 'Lien d’invitation copié dans le presse-papiers',
-            toastInvalidCode: 'Veuillez saisir un code de salle valide',
-            toastReconnecting: 'Reconnexion à la salle...'
-        },
-        pl: {
-            headerBadge: 'Bez rejestracji · Ulotne sesje w pamięci',
-            joinTitle: 'Dołącz do pokoju (Student)',
-            joinSub: 'Wpisz kod wyświetlony na ekranie, aby wysyłać próby na żywo.',
-            roomCodeLabel: 'Kod pokoju',
-            joinBtn: 'Wejdź do pokoju',
-            createTitle: 'Utwórz eksperyment (Prowadzący)',
-            createSub: 'Uruchom sesję na żywo ze statystykami i eksportem do pliku CSV.',
-            experimentLabel: 'Eksperyment',
-            optCoin: 'Rzut monetą (Prawo wielkich liczb + 95% CI)',
-            optMonty: 'Paradoks Monty’ego Halla (Zostań vs. Zmień)',
-            optBirthday: 'Paradoks dnia urodzin (Kolizje MM-DD)',
-            optUrn: 'Konfigurowalna urna / kostka (Ze zwracaniem lub bez)',
-            coinProbLabel: 'Prawdziwe prawdopodobieństwo orła (0.0 do 1.0)',
-            urnItemsLabel: 'Elementy w urnie (oddzielone przecinkami)',
-            urnModeLabel: 'Tryb losowania',
-            urnWithRep: 'Ze zwracaniem (niezależne)',
-            urnWithoutRep: 'Bez zwracania (hipergeometryczne)',
-            createBtn: 'Uruchom pokój na żywo',
-            connected: 'Połączono na żywo',
-            disconnected: 'Rozłączono',
-            copyLinkBtn: 'Kopiuj link',
-            exportCsvBtn: 'Eksportuj CSV',
-            leaveBtn: 'Wyjdź',
-            submitTrialTitle: 'Wyślij próbę',
-            resultsTitle: 'Zbiorcze wyniki grupy',
-            expNames: {
-                'coin-flip': 'Rzut monetą',
-                'monty-hall': 'Paradoks Monty’ego Halla',
-                'birthday-paradox': 'Paradoks dnia urodzin',
-                'configurable-urn': 'Konfigurowalna urna'
-            },
-            coinHint: 'Rzucaj monetą pojedynczo lub seriami, aby obserwować zbieżność.',
-            flip1: 'Rzuć 1 monetą',
-            flip10: 'Rzuć 10 monetami',
-            flip50: 'Rzuć 50 monetami',
-            totalTrials: 'Łączna liczba rzutów',
-            headsTails: 'Orły / Reszki',
-            empiricalRate: 'Częstość empiryczna',
-            ci95: '95% CI (Wald)',
-            observedHeads: 'Zaobserwowane orły',
-            theoretical: 'Teoretyczne',
-            montyHint: 'Wybierz strategię po odsłonięciu pustych drzwi: zostajesz czy zmieniasz?',
-            stay1: 'Zostań (x1)',
-            switch1: 'Zmień (x1)',
-            stay20: 'Zostań (x20)',
-            switch20: 'Zmień (x20)',
-            totalRounds: 'Łączna liczba rund',
-            staySuccess: 'Wygrane Zostań (Teoria 33,3%)',
-            switchSuccess: 'Wygrane Zmień (Teoria 66,7%)',
-            stayLabel: 'Zostań',
-            switchLabel: 'Zmień',
-            bdayHint: 'Podaj tylko miesiąc i dzień urodzenia (bez roku i imienia).',
-            monthLabel: 'Miesiąc (1-12)',
-            dayLabel: 'Dzień (1-31)',
-            sendDateBtn: 'Wyślij datę',
-            participants: 'Uczestnicy (n)',
-            collisions: 'Wykryte kolizje',
-            theoCollision: 'Teoret. prawd. kolizji',
-            matchingDates: 'Powtarzające się daty (MM-DD)',
-            noneYet: 'Brak',
-            urnHint: 'Losuj elementy ze wspólnej urny grupowej.',
-            draw1: 'Wylosuj 1 element',
-            draw10: 'Wylosuj 10 elementów',
-            totalDraws: 'Łączna liczba losowań',
-            remaining: 'Pozostałe elementy',
-            replacement: 'Ze zwracaniem',
-            yes: 'Tak',
-            no: 'Nie',
-            initialProb: 'Początkowe',
-            times: 'losowań',
-            toastCopied: 'Link zaproszenia skopiowany do schowka',
-            toastInvalidCode: 'Wprowadź poprawny kod pokoju',
-            toastReconnecting: 'Ponowne łączenie z pokojem...'
-        }
-    };
-
-    let currentLang = 'en';
-    let socket = null;
-    let currentCode = null;
-    let currentExperimentId = null;
-    let lastSnapshot = null;
-
-    function t(key) {
-        return TRANSLATIONS[currentLang][key] || TRANSLATIONS.en[key] || key;
-    }
-
-    function detectInitialLanguage() {
-        const saved = localStorage.getItem('stochastik_lang');
-        if (saved && TRANSLATIONS[saved]) return saved;
-        const browserLang = (navigator.language || 'en').slice(0, 2).toLowerCase();
-        return TRANSLATIONS[browserLang] ? browserLang : 'en';
-    }
-
-    function setLanguage(lang) {
-        if (!TRANSLATIONS[lang]) return;
-        currentLang = lang;
-        localStorage.setItem('stochastik_lang', lang);
-        document.documentElement.lang = lang;
-        document.getElementById('lang-select').value = lang;
-
-        document.querySelectorAll('[data-i18n]').forEach(el => {
-            const key = el.getAttribute('data-i18n');
-            if (TRANSLATIONS[lang][key]) {
-                el.textContent = TRANSLATIONS[lang][key];
-            }
-        });
-
-        if (currentExperimentId) {
-            document.getElementById('room-exp-label').textContent = t('expNames')[currentExperimentId] || currentExperimentId;
-            renderControls(currentExperimentId);
-            if (lastSnapshot) renderMetrics(lastSnapshot);
-        }
-    }
-
-    function showToast(msg) {
-        const el = document.getElementById('toast');
-        el.textContent = msg;
-        el.classList.remove('hidden');
-        clearTimeout(el._timer);
-        el._timer = setTimeout(() => el.classList.add('hidden'), 3200);
-    }
-
-    function toggleExperimentConfig() {
-        const exp = document.getElementById('exp-select').value;
-        document.getElementById('cfg-coin').classList.toggle('hidden', exp !== 'coin-flip');
-        document.getElementById('cfg-urn').classList.toggle('hidden', exp !== 'configurable-urn');
-    }
-
-    async function createSession() {
-        const experimentId = document.getElementById('exp-select').value;
-        const body = { experimentId };
-
-        if (experimentId === 'coin-flip') {
-            body.parameter = parseFloat(document.getElementById('coin-prob').value);
-        } else if (experimentId === 'configurable-urn') {
-            body.items = document.getElementById('urn-items').value.split(',').map(s => s.trim()).filter(Boolean);
-            body.withReplacement = document.getElementById('urn-replace').value === 'true';
-        }
-
-        const res = await fetch('/api/sessions', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body)
-        });
-        const data = await res.json();
-        if (!res.ok) {
-            showToast(data.error || 'Error');
-            return;
-        }
-        enterRoom(data.code, data.snapshot);
-    }
-
-    function joinFromInput() {
-        const code = document.getElementById('join-code').value.trim().toUpperCase();
-        if (code.length < 4) {
-            showToast(t('toastInvalidCode'));
-            return;
-        }
-        connectToRoom(code);
-    }
-
-    async function connectToRoom(code) {
-        const res = await fetch(`/api/sessions/${encodeURIComponent(code)}`);
-        const data = await res.json();
-        if (!res.ok) {
-            showToast(data.error || 'Session not found');
-            return;
-        }
-        enterRoom(code, data);
-    }
-
-    function enterRoom(code, initialSnapshot) {
-        currentCode = code.toUpperCase();
-        currentExperimentId = initialSnapshot.experimentId;
-        lastSnapshot = initialSnapshot;
-
-        const url = new URL(window.location);
-        url.searchParams.set('code', currentCode);
-        window.history.replaceState({}, '', url);
-
-        document.getElementById('lobby-view').classList.add('hidden');
-        document.getElementById('room-view').classList.remove('hidden');
-        document.getElementById('room-code-display').textContent = currentCode;
-        document.getElementById('room-exp-label').textContent = t('expNames')[currentExperimentId] || currentExperimentId;
-
-        renderControls(currentExperimentId);
-        renderMetrics(initialSnapshot);
-        openWebSocket(currentCode);
-    }
-
-    function openWebSocket(code) {
-        if (socket) socket.close();
-        const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-        socket = new WebSocket(`${proto}//${window.location.host}/ws/sessions/${code}`);
-
-        socket.onopen = () => {
-            document.getElementById('conn-dot').classList.remove('offline');
-            document.getElementById('conn-text').textContent = t('connected');
-        };
-        socket.onclose = () => {
-            document.getElementById('conn-dot').classList.add('offline');
-            document.getElementById('conn-text').textContent = t('disconnected');
-        };
-        socket.onmessage = (event) => {
-            const msg = JSON.parse(event.data);
-            if (msg.type === 'snapshot') {
-                lastSnapshot = msg.data;
-                renderMetrics(msg.data);
-            } else if (msg.type === 'error') {
-                showToast(msg.message);
-            }
-        };
-    }
-
-    function sendTrial(payload) {
-        if (!socket || socket.readyState !== WebSocket.OPEN) {
-            showToast(t('toastReconnecting'));
-            return;
-        }
-        socket.send(JSON.stringify(payload));
-    }
-
-    function renderControls(expId) {
-        const box = document.getElementById('experiment-controls');
-        const hint = document.getElementById('control-hint');
-
-        if (expId === 'coin-flip') {
-            hint.textContent = t('coinHint');
-            box.innerHTML = `
-                <button class="btn-accent" onclick="sendTrial({flips: 1})">${t('flip1')}</button>
-                <button class="btn-secondary" onclick="sendTrial({flips: 10})">${t('flip10')}</button>
-                <button class="btn-secondary" onclick="sendTrial({flips: 50})">${t('flip50')}</button>
-            `;
-        } else if (expId === 'monty-hall') {
-            hint.textContent = t('montyHint');
-            box.innerHTML = `
-                <button class="btn-secondary" onclick="sendTrial({strategy: 'STAY', rounds: 1})">${t('stay1')}</button>
-                <button class="btn-accent" onclick="sendTrial({strategy: 'SWITCH', rounds: 1})">${t('switch1')}</button>
-                <button class="btn-secondary" onclick="sendTrial({strategy: 'STAY', rounds: 20})">${t('stay20')}</button>
-                <button class="btn-secondary" onclick="sendTrial({strategy: 'SWITCH', rounds: 20})">${t('switch20')}</button>
-            `;
-        } else if (expId === 'birthday-paradox') {
-            hint.textContent = t('bdayHint');
-            box.innerHTML = `
-                <div>
-                    <label for="b-month" style="margin-top:0">${t('monthLabel')}</label>
-                    <input id="b-month" type="number" min="1" max="12" value="5" style="width:110px">
-                </div>
-                <div>
-                    <label for="b-day" style="margin-top:0">${t('dayLabel')}</label>
-                    <input id="b-day" type="number" min="1" max="31" value="14" style="width:110px">
-                </div>
-                <button class="btn-accent" onclick="submitBirthday()">${t('sendDateBtn')}</button>
-            `;
-        } else if (expId === 'configurable-urn') {
-            hint.textContent = t('urnHint');
-            box.innerHTML = `
-                <button class="btn-accent" onclick="sendTrial({draws: 1})">${t('draw1')}</button>
-                <button class="btn-secondary" onclick="sendTrial({draws: 10})">${t('draw10')}</button>
-            `;
-        }
-    }
-
-    function submitBirthday() {
-        const month = parseInt(document.getElementById('b-month').value, 10);
-        const day = parseInt(document.getElementById('b-day').value, 10);
-        sendTrial({ month, day });
-    }
-
-    function pct(val) {
-        return (val * 100).toFixed(2) + '%';
-    }
-
-    function renderMetrics(snapshot) {
-        const m = snapshot.metrics;
-        const container = document.getElementById('metrics-container');
-
-        if (snapshot.experimentId === 'coin-flip') {
-            container.innerHTML = `
-                <div class="stats-grid">
-                    <div class="stat-box"><div class="stat-label">${t('totalTrials')}</div><div class="stat-value">${m.trials}</div></div>
-                    <div class="stat-box"><div class="stat-label">${t('headsTails')}</div><div class="stat-value">${m.heads} / ${m.tails}</div></div>
-                    <div class="stat-box"><div class="stat-label">${t('empiricalRate')}</div><div class="stat-value">${pct(m.empiricalHeadsRate)}</div></div>
-                    <div class="stat-box"><div class="stat-label">${t('ci95')}</div><div class="stat-value" style="font-size:1.15rem">[${pct(m.ci95Lower)}, ${pct(m.ci95Upper)}]</div></div>
-                </div>
-                <div class="bar-group">
-                    <div class="bar-header"><span>${t('observedHeads')} (${pct(m.empiricalHeadsRate)})</span><span>${t('theoretical')}: ${pct(m.theoreticalHeadsProbability)}</span></div>
-                    <div class="bar-track"><div class="bar-fill" style="width:${m.empiricalHeadsRate * 100}%"></div></div>
-                </div>
-            `;
-        } else if (snapshot.experimentId === 'monty-hall') {
-            container.innerHTML = `
-                <div class="stats-grid">
-                    <div class="stat-box"><div class="stat-label">${t('totalRounds')}</div><div class="stat-value">${m.totalTrials}</div></div>
-                    <div class="stat-box"><div class="stat-label">${t('staySuccess')}</div><div class="stat-value">${pct(m.stayWinRate)}</div></div>
-                    <div class="stat-box"><div class="stat-label">${t('switchSuccess')}</div><div class="stat-value" style="color:var(--accent)">${pct(m.switchWinRate)}</div></div>
-                </div>
-                <div class="bar-group">
-                    <div class="bar-header"><span>${t('stayLabel')} (${m.stayWins}/${m.stayTrials})</span><span>${pct(m.stayWinRate)}</span></div>
-                    <div class="bar-track"><div class="bar-fill" style="width:${m.stayWinRate * 100}%"></div></div>
-                </div>
-                <div class="bar-group">
-                    <div class="bar-header"><span>${t('switchLabel')} (${m.switchWins}/${m.switchTrials})</span><span>${pct(m.switchWinRate)}</span></div>
-                    <div class="bar-track"><div class="bar-fill accent" style="width:${m.switchWinRate * 100}%"></div></div>
-                </div>
-            `;
-        } else if (snapshot.experimentId === 'birthday-paradox') {
-            const matches = m.matchingDates.length ? m.matchingDates.join(', ') : t('noneYet');
-            container.innerHTML = `
-                <div class="stats-grid">
-                    <div class="stat-box"><div class="stat-label">${t('participants')}</div><div class="stat-value">${m.submissions}</div></div>
-                    <div class="stat-box"><div class="stat-label">${t('collisions')}</div><div class="stat-value" style="color:${m.hasCollision ? 'var(--accent)' : 'var(--text)'}">${m.collisionsDetected}</div></div>
-                    <div class="stat-box"><div class="stat-label">${t('theoCollision')}</div><div class="stat-value">${pct(m.theoreticalCollisionProbability)}</div></div>
-                </div>
-                <p style="margin-top:0.75rem; color:var(--muted);">${t('matchingDates')}: <strong style="color:var(--text)">${matches}</strong></p>
-            `;
-        } else if (snapshot.experimentId === 'configurable-urn') {
-            const entries = Object.entries(m.counts);
-            const bars = entries.map(([label, count]) => {
-                const emp = m.empiricalRates[label] || 0;
-                const theo = m.initialTheoreticalProbabilities[label] || 0;
-                return `
-                    <div class="bar-group">
-                        <div class="bar-header"><span>${label} (${count} ${t('times')} · ${pct(emp)})</span><span>${t('initialProb')}: ${pct(theo)}</span></div>
-                        <div class="bar-track"><div class="bar-fill" style="width:${emp * 100}%"></div></div>
-                    </div>
-                `;
-            }).join('');
-            container.innerHTML = `
-                <div class="stats-grid">
-                    <div class="stat-box"><div class="stat-label">${t('totalDraws')}</div><div class="stat-value">${m.totalDraws}</div></div>
-                    <div class="stat-box"><div class="stat-label">${t('remaining')}</div><div class="stat-value">${m.remainingItems}</div></div>
-                    <div class="stat-box"><div class="stat-label">${t('replacement')}</div><div class="stat-value">${m.withReplacement ? t('yes') : t('no')}</div></div>
-                </div>
-                ${bars}
-            `;
-        }
-    }
-
-    function copyInviteLink() {
-        navigator.clipboard.writeText(window.location.href);
-        showToast(t('toastCopied'));
-    }
-
-    function downloadCsv() {
-        window.location.href = `/api/sessions/${encodeURIComponent(currentCode)}/export.csv`;
-    }
-
-    function leaveRoom() {
-        if (socket) socket.close();
-        const url = new URL(window.location);
-        url.searchParams.delete('code');
-        window.history.replaceState({}, '', url);
-        document.getElementById('room-view').classList.add('hidden');
-        document.getElementById('lobby-view').classList.remove('hidden');
-    }
-
-    setLanguage(detectInitialLanguage());
-
-    const initialCode = new URLSearchParams(window.location.search).get('code');
-    if (initialCode) {
-        connectToRoom(initialCode);
-    }
+    const LG=['en','es','de','fr','pl'],LN=['English','Español','Deutsch','Français','Polski'];
+    const T={
+        tag:["Live probability in class","Probabilidad en vivo en clase","Live-Wahrscheinlichkeit im Unterricht","Probabilités en direct en classe","Prawdopodobieństwo na żywo"],
+        join:["Join a room","Unirse a una sala","Raum beitreten","Rejoindre une salle","Dołącz do pokoju"],
+        code:["Room code","Código de sala","Raumcode","Code de la salle","Kod pokoju"],
+        enter:["Join","Entrar","Beitreten","Entrer","Wejdź"],
+        create:["Create experiment","Crear experimento","Experiment erstellen","Créer une expérience","Utwórz eksperyment"],
+        launch:["Launch room","Crear sala","Raum starten","Lancer la salle","Uruchom pokój"],
+        exp:["Experiment","Experimento","Experiment","Expérience","Eksperyment"],
+        n1:["Coin flip","Lanzamiento de moneda","Münzwurf","Lancer de pièce","Rzut monetą"],
+        n2:["Monty Hall","Monty Hall","Monty Hall","Monty Hall","Monty Hall"],
+        n3:["Birthday paradox","Paradoja del cumpleaños","Geburtstagsparadoxon","Paradoxe des anniversaires","Paradoks urodzin"],
+        n4:["Configurable urn","Urna configurable","Konfigurierbare Urne","Urne configurable","Konfigurowalna urna"],
+        prob:["P(heads)","P(cara)","P(Kopf)","P(pile)","P(orzeł)"],
+        items:["Items, comma-separated","Elementos, separados por comas","Elemente, kommagetrennt","Éléments, séparés par des virgules","Elementy, oddzielone przecinkami"],
+        repl:["With replacement","Con reemplazo","Mit Zurücklegen","Avec remise","Ze zwracaniem"],
+        copy:["Copy link","Copiar enlace","Link kopieren","Copier le lien","Kopiuj link"],
+        copied:["Link copied","Enlace copiado","Link kopiert","Lien copié","Skopiowano link"],
+        csv:["Export CSV","Exportar CSV","CSV exportieren","Exporter CSV","Eksportuj CSV"],
+        pause:["Pause submissions","Pausar envíos","Senden pausieren","Suspendre les envois","Wstrzymaj wysyłanie"],
+        resume:["Resume submissions","Reanudar envíos","Senden fortsetzen","Reprendre les envois","Wznów wysyłanie"],
+        hideT:["Hide theoretical values","Ocultar valores teóricos","Theoriewerte ausblenden","Masquer les valeurs théoriques","Ukryj wartości teoretyczne"],
+        showT:["Reveal theoretical values","Revelar valores teóricos","Theoriewerte zeigen","Révéler les valeurs théoriques","Pokaż wartości teoretyczne"],
+        paused:["The teacher has paused submissions","El profesor ha pausado los envíos","Die Lehrkraft hat das Senden pausiert","L’enseignant a suspendu les envois","Nauczyciel wstrzymał wysyłanie"],
+        scan:["Scan to join","Escanea para unirte","Zum Beitreten scannen","Scannez pour rejoindre","Zeskanuj, aby dołączyć"],
+        leave:["Leave","Salir","Verlassen","Quitter","Wyjdź"],
+        emp:["Observed","Observado","Beobachtet","Observé","Zaobserwowane"],
+        theo:["Theory","Teoría","Theorie","Théorie","Teoria"],
+        trials:["Trials","Ensayos","Versuche","Essais","Próby"],
+        ci:["95% CI","IC 95%","95%-KI","IC 95%","95% PU"],
+        hd:["Heads","Cara","Kopf","Pile","Orzeł"],tl:["Tails","Cruz","Zahl","Face","Reszka"],
+        month:["Month","Mes","Monat","Mois","Miesiąc"],day:["Day","Día","Tag","Jour","Dzień"],
+        send:["Send my birthday","Enviar mi cumpleaños","Geburtstag senden","Envoyer mon anniversaire","Wyślij urodziny"],
+        stay:["Stay","Quedarse","Bleiben","Garder","Zostań"],sw:["Switch","Cambiar","Wechseln","Changer","Zmień"],
+        flip:["Flip","Lanzar","Werfen","Lancer","Rzuć"],draw:["Draw","Extraer","Ziehen","Tirer","Losuj"],
+        part:["Students","Participantes","Teilnehmende","Participants","Uczestnicy"],
+        coll:["Collisions","Colisiones","Kollisionen","Collisions","Kolizje"],
+        none:["No shared birthdays yet","Aún no hay cumpleaños compartidos","Noch keine gleichen Geburtstage","Aucun anniversaire commun","Brak wspólnych urodzin"],
+        rounds:["Rounds","Rondas","Runden","Tours","Rundy"],draws:["Draws","Extracciones","Ziehungen","Tirages","Losowania"],
+        live:["Live","En vivo","Live","En direct","Na żywo"],off:["Reconnecting…","Reconectando…","Verbinde neu…","Reconnexion…","Łączenie…"],
+        bad:["Room not found","Sala no encontrada","Raum nicht gefunden","Salle introuvable","Nie znaleziono pokoju"],
+        err:["Error","Error","Fehler","Erreur","Błąd"],
+        yours:["Your door","Tu puerta","Deine Tür","Ta porte","Twoje drzwi"],
+        mh1:["1. Tap a door to pick it","1. Toca una puerta para elegirla","1. Tippe auf eine Tür","1. Touchez une porte pour la choisir","1. Dotknij drzwi, aby je wybrać"],
+        mh2:["2. The host opened a goat door. Stay or switch?","2. El presentador abrió una puerta con cabra. ¿Te quedas o cambias?","2. Der Moderator öffnete eine Ziegentür. Bleiben oder wechseln?","2. L’animateur a ouvert une porte avec une chèvre. Garder ou changer ?","2. Prowadzący otworzył drzwi z kozą. Zostajesz czy zmieniasz?"],
+        mh3:["3. Revealing…","3. Revelando…","3. Auflösung…","3. Révélation…","3. Odsłanianie…"],
+        mq:["Quick simulation","Simulación rápida","Schnellsimulation","Simulation rapide","Szybka symulacja"]};
+    const FLAGS=[
+        '<rect width="60" height="40" fill="#012169"/><path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="8"/><path d="M0 0 60 40M60 0 0 40" stroke="#C8102E" stroke-width="3"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="13"/><path d="M30 0v40M0 20h60" stroke="#C8102E" stroke-width="8"/>',
+        '<rect width="60" height="40" fill="#AA151B"/><rect y="10" width="60" height="20" fill="#F1BF00"/>',
+        '<rect width="60" height="40" fill="#FFCE00"/><rect width="60" height="26.7" fill="#DD0000"/><rect width="60" height="13.3" fill="#000"/>',
+        '<rect width="60" height="40" fill="#fff"/><rect width="20" height="40" fill="#0055A4"/><rect x="40" width="20" height="40" fill="#EF4135"/>',
+        '<rect width="60" height="40" fill="#DC143C"/><rect width="60" height="20" fill="#fff"/>'];
+    const flag=i=>`<svg class="fl" viewBox="0 0 60 40" aria-hidden="true">${FLAGS[i]}</svg>`;
+    const $=s=>document.querySelector(s),app=$('#app');
+    let L=0;const t=k=>T[k][L];
+    const S={code:null,tok:null,host:false,snap:null,locked:false,hide:false,ws:null,mo:1,dy:1,ls:null,lan:'',mt:{step:0,pick:0,car:0,open:0,end:false}};
+    const EXPN={'coin-flip':'n1','monty-hall':'n2','birthday-paradox':'n3','configurable-urn':'n4'};
+    const pc=v=>(v*100).toFixed(1)+'%';
+    const vib=()=>navigator.vibrate?.(30);
+    function toast(m){const e=$('#toast');e.textContent=m;e.classList.remove('hid');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.add('hid'),2800)}
+    /* ---------- QR (byte mode, ECC L, versions 1-5, mask 0) ---------- */
+    function QR(s){
+        const d=[...new TextEncoder().encode(s)],n=d.length,V=[[17,19,7],[32,34,10],[53,55,15],[78,80,20],[106,108,26]];
+        const v=V.findIndex(x=>n<=x[0]);if(v<0)return'';
+        const dc=V[v][1],ec=V[v][2],z=21+4*v,b=[],P=(x,l)=>{for(let i=l-1;i>=0;i--)b.push(x>>i&1)};
+        P(4,4);P(n,8);d.forEach(x=>P(x,8));P(0,Math.min(4,dc*8-b.length));
+        while(b.length%8)b.push(0);for(let p=0xEC;b.length<dc*8;p^=0xFD)P(p,8);
+        const by=[];for(let i=0;i<dc;i++)by.push(parseInt(b.slice(i*8,i*8+8).join(''),2));
+        const E=[],G=[];let x=1;for(let i=0;i<255;i++){E[i]=x;G[x]=i;x<<=1;if(x>255)x^=285}
+        const M=(a,c)=>a&&c?E[(G[a]+G[c])%255]:0;
+        let g=[1];for(let i=0;i<ec;i++){const h=Array(g.length+1).fill(0);g.forEach((c,j)=>{h[j]^=c;h[j+1]^=M(c,E[i])});g=h}
+        const r=Array(ec).fill(0);by.forEach(c=>{const f=c^r.shift();r.push(0);for(let i=0;i<ec;i++)r[i]^=M(g[i+1],f)});
+        const bits=[];[...by,...r].forEach(c=>{for(let i=7;i>=0;i--)bits.push(c>>i&1)});
+        const m=[...Array(z)].map(()=>Array(z).fill(0)),f=m.map(a=>a.map(()=>0));
+        const St=(x,y,v)=>{if(x>=0&&y>=0&&x<z&&y<z){m[y][x]=v?1:0;f[y][x]=1}};
+        [[3,3],[z-4,3],[3,z-4]].forEach(([cx,cy])=>{for(let a=-4;a<=4;a++)for(let c=-4;c<=4;c++){const k=Math.max(Math.abs(a),Math.abs(c));St(cx+c,cy+a,k!=2&&k!=4)}});
+        for(let i=0;i<z;i++){if(!f[6][i])St(i,6,i%2==0);if(!f[i][6])St(6,i,i%2==0)}
+        if(v>0)for(let a=-2;a<=2;a++)for(let c=-2;c<=2;c++)St(z-7+c,z-7+a,Math.max(Math.abs(a),Math.abs(c))!=1);
+        let q=8<<10;for(let i=14;i>=10;i--)if(q>>i&1)q^=0x537<<(i-10);
+        const fb=((8<<10)|q)^0x5412,B=i=>fb>>i&1;
+        for(let i=0;i<6;i++)St(8,i,B(i));St(8,7,B(6));St(8,8,B(7));St(7,8,B(8));for(let i=9;i<15;i++)St(14-i,8,B(i));
+        for(let i=0;i<8;i++)St(z-1-i,8,B(i));for(let i=8;i<15;i++)St(8,z-15+i,B(i));St(8,z-8,1);
+        let k=0;for(let rt=z-1;rt>=1;rt-=2){if(rt==6)rt=5;for(let vt=0;vt<z;vt++)for(let j=0;j<2;j++){const X=rt-j,Y=((rt+1)&2)==0?z-1-vt:vt;if(!f[Y][X]&&k<bits.length){m[Y][X]=bits[k++]}}}
+        let p='';m.forEach((row,y)=>row.forEach((c,x)=>{if(!f[y][x]&&(x+y)%2==0)c^=1;if(c)p+=`M${x+4} ${y+4}h1v1h-1z`}));
+        return`<svg viewBox="0 0 ${z+8} ${z+8}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${p}"/></svg>`}
+    /* ---------- i18n + language menu ---------- */
+    function setLang(i){L=i;localStorage.setItem('sl_lang',LG[i]);document.documentElement.lang=LG[i];
+        $('#tag').textContent=t('tag');$('#lb').innerHTML=flag(i)+LG[i].toUpperCase()+' ▾';
+        $('#lm').innerHTML=LG.map((c,j)=>`<button data-l="${j}">${flag(j)}${LN[j]}</button>`).join('');build()}
+    $('#lb').onclick=e=>{e.stopPropagation();$('#lm').classList.toggle('hid')};
+    $('#lm').onclick=e=>{const b=e.target.closest('[data-l]');if(b){setLang(+b.dataset.l);$('#lm').classList.add('hid')}};
+    document.addEventListener('click',()=>$('#lm').classList.add('hid'));
+    /* ---------- views ---------- */
+    function build(){S.code?room():lobby()}
+    function lobby(){
+        app.innerHTML=`<div class="lobby"><div class="card"><h2>${t('join')}</h2><label>${t('code')}</label><input id="jc" class="code-in" maxlength="6" placeholder="ABC123" autocomplete="off" autocapitalize="characters"><button class="pri wide" data-a="join">${t('enter')}</button></div>
+<div class="card"><h2>${t('create')}</h2><label>${t('exp')}</label><select id="ex">${Object.entries(EXPN).map(([k,v])=>`<option value="${k}">${t(v)}</option>`).join('')}</select>
+<div id="c1"><label>${t('prob')}</label><input id="pr" value="0.5" inputmode="decimal"></div>
+<div id="c4" class="hid"><label>${t('items')}</label><input id="it" value="RED, RED, RED, BLUE"><label class="chk"><input type="checkbox" id="wr" checked>${t('repl')}</label></div>
+<button class="pri wide" data-a="create">${t('launch')}</button></div></div>`;
+        $('#ex').onchange=e=>{$('#c1').classList.toggle('hid',e.target.value!='coin-flip');$('#c4').classList.toggle('hid',e.target.value!='configurable-urn')}}
+    const head=()=>`<div class="top"><span><span class="dot ${S.ws&&S.ws.readyState==1?'':'off'}" id="dot"></span><span id="cs">${S.ws&&S.ws.readyState==1?t('live'):t('off')}</span> · ${t(EXPN[S.snap.experimentId])}</span><button data-a="leave">${t('leave')}</button></div>`;
+    function room(){
+        if(!S.snap)return;
+        if(S.host){
+            app.innerHTML=head()+`<div class="host"><div class="side"><div class="card"><div class="mu">${t('code')}</div><div class="big">${S.code}</div><button class="pri" data-a="copy" style="width:100%">${t('copy')}</button></div>
+<div class="card" style="text-align:center"><div class="mu">${t('scan')}</div><div class="qr">${QR(inviteUrl())}</div><div id="iu" style="margin-top:12px;word-break:break-all;font:600 .9rem ui-monospace,Consolas,monospace;color:var(--p);user-select:all">${inviteUrl()}</div></div>
+<div class="card ctrls"><button id="bl" data-a="lock"></button><button id="bt" data-a="theory"></button><button data-a="csv">${t('csv')}</button></div></div>
+<div class="card" id="viz"></div></div>`}
+        else app.innerHTML=head()+`<div class="stu"><div class="banner hid" id="bn">⏸ ${t('paused')}</div><div class="card" id="ct">${controls()}</div><div class="card" id="viz"></div></div>`;
+        update()}
+    const isLocal=()=>['localhost','127.0.0.1','[::1]','::1'].includes(location.hostname);
+    const inviteUrl=()=>(isLocal()&&S.lan?S.lan.replace(/\/+$/,''):location.origin)+'/?code='+S.code;
+    function controls(){const id=S.snap.experimentId,P=o=>`data-p='${JSON.stringify(o)}'`;
+        if(id=='coin-flip')return`<div class="coinw"><div class="coin" id="coin"><div class="face">${t('hd')[0]}</div><div class="face b">${t('tl')[0]}</div></div></div><div class="pad">${[1,10,50].map(n=>`<button class="${n==1?'ok':''}" ${P({flips:n})}>${t('flip')}<br>×${n}</button>`).join('')}</div>`;
+        if(id=='monty-hall')return`<p id="mh" class="mu" style="text-align:center;margin-bottom:16px;min-height:2.6em"></p><div class="doors" id="dr">${[1,2,3].map(n=>`<div class="door" data-door="${n}"><span class="gr">❔</span><div class="lf">${n}</div><em class="yr">${t('yours')}</em></div>`).join('')}</div><div class="pad two"><button data-a="mstay" disabled>${t('stay')} ×1</button><button class="ok" data-a="mswitch" disabled>${t('sw')} ×1</button></div><div class="mu" style="text-align:center;margin:16px 0 8px;font-size:.85rem">${t('mq')}</div><div class="pad two"><button ${P({strategy:'STAY',rounds:20})}>${t('stay')} ×20</button><button class="ok" ${P({strategy:'SWITCH',rounds:20})}>${t('sw')} ×20</button></div>`;
+        if(id=='birthday-paradox'){const mn=i=>new Intl.DateTimeFormat(LG[L],{month:'short'}).format(new Date(2000,i,1));
+            return`<h2>${t('month')}</h2><div class="mg">${[...Array(12)].map((_,i)=>`<button data-m="${i+1}" class="${S.mo==i+1?'sel':''}">${mn(i)}</button>`).join('')}</div><h2 style="margin-top:16px">${t('day')}</h2><div class="dg">${[...Array(31)].map((_,i)=>`<button data-d="${i+1}" class="${S.dy==i+1?'sel':''}">${i+1}</button>`).join('')}</div><button class="ok wide" data-a="bsend" style="padding:20px;font-size:1.1rem">🎂 ${t('send')}</button>`}
+        return`<svg class="urn" id="urn" viewBox="0 0 160 170"><path d="M40 30h80M48 30c-22 20-26 70 4 110 8 10 48 10 56 0 30-40 26-90 4-110z" fill="rgba(56,189,248,.08)" stroke="#7dd3fc" stroke-width="3"/><circle cx="70" cy="95" r="12" fill="#ef4444"/><circle cx="96" cy="105" r="12" fill="#3b82f6"/><circle cx="80" cy="124" r="12" fill="#22c55e"/><circle cx="108" cy="130" r="9" fill="#facc15"/></svg><div class="pad two">${[1,10].map(n=>`<button class="${n==1?'ok':''}" ${P({draws:n})}>${t('draw')} ×${n}</button>`).join('')}</div>`}
+    /* ---------- live updates ---------- */
+    function update(){
+        if(!S.snap)return;
+        if(S.host){const l=$('#bl');if(l){l.textContent=(S.locked?'▶ '+t('resume'):'⏸ '+t('pause'));l.className=S.locked?'ok':''}
+            const b=$('#bt');if(b)b.textContent=(S.hide?'👁 '+t('showT'):'🙈 '+t('hideT'))}
+        else{$('#bn')?.classList.toggle('hid',!S.locked);document.querySelectorAll('#ct button[data-p],#ct [data-a=bsend]').forEach(b=>b.disabled=S.locked);if(S.snap.experimentId=='monty-hall')mDoors()}
+        viz()}
+    const BC={RED:'#ef4444',BLUE:'#3b82f6',GREEN:'#22c55e',YELLOW:'#facc15',BLACK:'#475569',WHITE:'#e2e8f0',ORANGE:'#fb923c',PURPLE:'#a855f7',PINK:'#ec4899'};
+    const col=l=>BC[String(l).toUpperCase()]||`hsl(${[...String(l)].reduce((a,c)=>a*31+c.charCodeAt(0),7)%360} 70% 58%)`;
+    function viz(){
+        const el=$('#viz');if(!el)return;const s=S.snap,m=s.metrics||{},hid=!S.host||S.hide,id=s.experimentId;
+        const st=(a,b)=>`<div class="st"><small>${a}</small><div>${b}</div></div>`;
+        const pairs=a=>`<div class="pairs" style="--ch:${S.host?240:130}px">${a.map(([l,e,th,c])=>`<div class="pr"><div class="cols"><div class="col" style="--h:${e*100}%;--c:${c}"><b>${pc(e)}</b></div>${hid?'':`<div class="col th" style="--h:${th*100}%;--c:${c}"><b>${pc(th)}</b></div>`}</div><span>${l}</span></div>`).join('')}</div>${hid?'':`<div class="lg"><i></i>${t('emp')} <i class="o"></i>${t('theo')}</div>`}`;
+        let h='';
+        if(id=='coin-flip'){const e=m.empiricalHeadsRate||0,th=m.theoreticalHeadsProbability??.5;
+            h=`<div class="stats">${st(t('trials'),m.trials||0)}${st(t('hd'),m.heads||0)}${st(t('tl'),m.tails||0)}${S.host?st(t('ci'),`<span style="font-size:1.1rem">${pc(m.ci95Lower||0)} – ${pc(m.ci95Upper||0)}</span>`):''}</div>`+pairs([[t('hd'),e,th,'#38bdf8'],[t('tl'),m.trials?1-e:0,1-th,'#a78bfa']])}
+        else if(id=='monty-hall'){
+            h=(S.host?`<div class="doors3">${[1,2,3].map(n=>`<div class="door ${n==3?'':'open'}"><span>${n==3?'🚗':'🐐'}</span><div class="lf">${n}</div></div>`).join('')}</div>`:'')+`<div class="stats">${st(t('rounds'),m.totalTrials||0)}${st(t('stay'),`${m.stayWins||0}/${m.stayTrials||0}`)}${st(t('sw'),`${m.switchWins||0}/${m.switchTrials||0}`)}</div>`+pairs([[t('stay'),m.stayWinRate||0,1/3,'#f87171'],[t('sw'),m.switchWinRate||0,2/3,'#34d399']])}
+        else if(id=='birthday-paradox'){const md=m.matchingDates||[];
+            const cal=d=>{const[a,b]=d.split('-');return`<div class="cal"><i>${new Intl.DateTimeFormat(LG[L],{month:'short'}).format(new Date(2000,a-1,1))}</i><b>${+b}</b></div>`};
+            h=`<div class="stats">${st(t('part'),m.submissions||0)}${st(t('coll'),m.collisionsDetected||0)}${hid?'':st(t('theo'),pc(m.theoreticalCollisionProbability||0))}</div><div class="cards">${md.length?md.map(cal).join(''):`<span class="mu">${t('none')}</span>`}</div>`}
+        else{const c=m.counts||{},e=m.empiricalRates||{},th=m.initialTheoreticalProbabilities||{},ks=Object.keys(th).length?Object.keys(th):Object.keys(c),tot=Object.values(c).reduce((a,b)=>a+b,0)||1,sc=Math.min(1,70/tot);
+            h=(S.host?`<div class="jar">${ks.map(k=>Array(Math.max(c[k]?1:0,Math.round((c[k]||0)*sc))).fill(`<i class="ball" style="--c:${col(k)}"></i>`).join('')).join('')}</div>`:'')+`<div class="stats">${st(t('draws'),m.totalDraws||0)}${st('∑',m.remainingItems??'')}${st(t('repl'),m.withReplacement?'✓':'✗')}</div>`+pairs(ks.map(k=>[`${k} (${c[k]||0})`,e[k]||0,th[k]||0,col(k)]))}
+        el.innerHTML=h}
+    /* ---------- network ---------- */
+    const J=async(u,o)=>{const r=await fetch(u,o),d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||d.message||t('err'));return d};
+    async function create(){
+        const id=$('#ex').value,b={experimentId:id};
+        if(id=='coin-flip')b.parameter=parseFloat(String($('#pr').value).replace(',','.'));
+        if(id=='configurable-urn'){b.items=$('#it').value.split(',').map(s=>s.trim()).filter(Boolean);b.withReplacement=$('#wr').checked}
+        try{const d=await J('/api/sessions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+            sessionStorage.setItem('host:'+d.code,d.hostToken);enter(d.code,d.snapshot,d.locked)}catch(e){toast(e.message)}}
+    async function join(code){code=code.trim().toUpperCase();
+        try{const d=await J('/api/sessions/'+encodeURIComponent(code));enter(code,d.snapshot,d.locked)}catch(e){toast(t('bad'));history.replaceState({},'','/')}}
+    function enter(code,snap,locked){S.code=code;S.tok=sessionStorage.getItem('host:'+code);S.host=!!S.tok;S.snap=snap;S.locked=!!locked;S.hide=false;S.mt=MT0();
+        history.replaceState({},'','/?code='+code);connect();room()}
+    function connect(){
+        if(S.ws){S.ws.onclose=null;S.ws.close()}
+        const w=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host+'/ws/sessions/'+S.code);S.ws=w;
+        const dot=ok=>{$('#dot')?.classList.toggle('off',!ok);const c=$('#cs');if(c)c.textContent=ok?t('live'):t('off')};
+        w.onopen=()=>dot(true);
+        w.onclose=()=>{dot(false);if(S.code&&S.ws===w)setTimeout(()=>S.code&&S.ws===w&&connect(),2000)};
+        w.onmessage=e=>{const m=JSON.parse(e.data);if(m.type=='snapshot'){S.snap=m.data;S.locked=!!m.locked;update()}else if(m.type=='error')toast(m.message)}}
+    function send(p){if(S.locked)return 0;if(!S.ws||S.ws.readyState!=1){toast(t('off'));return 0}S.ws.send(JSON.stringify(p));vib();fx(p);return 1}
+    const R=a=>a[Math.floor(Math.random()*a.length)],MT0=()=>({step:0,pick:0,car:0,open:0,end:false});
+    function mDoors(){const m=S.mt;document.querySelectorAll('#dr .door').forEach((d,i)=>{const n=i+1,o=m.end||m.open==n;d.classList.toggle('pick',m.pick==n);d.classList.toggle('open',o);d.classList.toggle('win',!!m.end&&m.pick==n&&m.pick==m.car);d.querySelector('.gr').textContent=o?(m.end&&n==m.car?'🚗':'🐐'):'❔'});
+        const h=$('#mh');if(h)h.textContent=t(m.step==0?'mh1':m.step==1?'mh2':'mh3');
+        document.querySelectorAll('#ct [data-a=mstay],#ct [data-a=mswitch]').forEach(b=>b.disabled=S.locked||m.step!=1)}
+    function pickDoor(n){const m=S.mt;if(S.locked||m.step)return;vib();m.pick=n;m.car=R([1,2,3]);m.open=R([1,2,3].filter(x=>x!=n&&x!=m.car));m.step=1;mDoors()}
+    function mPlay(sw){const m=S.mt;if(m.step!=1||!send({strategy:sw?'SWITCH':'STAY',rounds:1}))return;
+        if(sw)m.pick=[1,2,3].find(x=>x!=m.pick&&x!=m.open);m.step=2;mDoors();
+        setTimeout(()=>{m.end=true;mDoors();setTimeout(()=>{S.mt=MT0();mDoors()},1500)},450)}
+    function fx(p){
+        if('flips'in p){const c=$('#coin');if(c){c.classList.remove('spin');void c.offsetWidth;c.classList.add('spin')}}
+        if('draws'in p){const u=$('#urn');u.classList.remove('shake');void u.getBoundingClientRect();u.classList.add('shake')}}
+    async function csv(){try{const r=await fetch(`/api/sessions/${S.code}/export.csv`,{headers:{'X-Host-Token':S.tok}});if(!r.ok)throw 0;
+        const a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());a.download=`stochastik-${S.code}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch{toast(t('err'))}}
+    function leave(){if(S.ws){S.ws.onclose=null;S.ws.close()}S.ws=null;S.code=null;S.snap=null;history.replaceState({},'','/');lobby()}
+    app.addEventListener('click',async e=>{
+        const p=e.target.closest('[data-p]');if(p)return send(JSON.parse(p.dataset.p));
+        const dr=e.target.closest('[data-door]');if(dr)return pickDoor(+dr.dataset.door);
+        const m=e.target.closest('[data-m]');if(m){S.mo=+m.dataset.m;vib();document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('sel',b===m));return}
+        const d=e.target.closest('[data-d]');if(d){S.dy=+d.dataset.d;vib();document.querySelectorAll('[data-d]').forEach(b=>b.classList.toggle('sel',b===d));return}
+        const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
+        if(a=='join')return $('#jc').value.trim()?join($('#jc').value):0;
+        if(a=='create')return create();
+        if(a=='leave')return leave();
+        if(a=='bsend')return send({month:S.mo,day:S.dy});
+        if(a=='mstay')return mPlay(0);
+        if(a=='mswitch')return mPlay(1);
+        if(a=='copy'){try{await navigator.clipboard.writeText(inviteUrl());toast(t('copied'))}catch{prompt('',inviteUrl())}return}
+        if(a=='theory'){S.hide=!S.hide;return update()}
+        if(a=='csv')return csv();
+        if(a=='lock'){try{const d=await J(`/api/sessions/${S.code}/toggle-lock`,{method:'POST',headers:{'X-Host-Token':S.tok}});S.locked=!!d.locked;update()}catch(x){toast(x.message)}}});
+    app.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='jc')join(e.target.value)});
+    /* ---------- boot ---------- */
+    const sv=localStorage.getItem('sl_lang'),nl=(navigator.language||'en').slice(0,2).toLowerCase();
+    L=Math.max(0,LG.indexOf(LG.includes(sv)?sv:nl));
+    setLang(L);
+    (async()=>{try{const d=await J('/api/network-info');S.lan=d.lanUrl||''}catch{}
+        const q=new URLSearchParams(location.search).get('code');if(q)join(q)})();
 </script>
 </body>
 </html>
