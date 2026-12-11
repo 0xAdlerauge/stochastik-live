@@ -36,7 +36,7 @@
 
 ---
 
-## 🏛System Architecture
+## 🏛 System Architecture
 
 The application enforces strict separation between the pure statistical domain (`stochastik.domain`) and the HTTP/WebSocket transport layer (`stochastik.web`).
 
@@ -144,7 +144,7 @@ docker run -p 8080:8080 stochastik-live
 
 ---
 
-## Project Structure 📁
+## 📁 Project Structure 
 
 ```text
 stochastik-live/
@@ -164,6 +164,6 @@ stochastik-live/
 
 ---
 
-## License 📄
+## 📄 License 
 
 MIT — see [LICENSE](LICENSE).
