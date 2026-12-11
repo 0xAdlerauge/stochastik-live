@@ -13,8 +13,9 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.SplittableRandom;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.random.RandomGenerator;
-import java.util.random.RandomGeneratorFactory;
 
 public class SessionRegistry {
 
@@ -84,8 +85,8 @@ public class SessionRegistry {
 
     private ExperimentEngine instantiateEngine(ExperimentSpec spec, Long seed) {
         RandomGenerator rng = (seed != null)
-                ? RandomGeneratorFactory.of("L64X128MixRandom").create(seed)
-                : RandomGeneratorFactory.getDefault().create();
+                ? new SplittableRandom(seed)
+                : ThreadLocalRandom.current();
 
         return switch (spec.experimentId()) {
             case CoinFlipEngine.ID -> new CoinFlipEngine(spec.parameter(), rng);
