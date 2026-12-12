@@ -1,6 +1,6 @@
 <div align="center">
   <img src="docs/assets/STOLOGO.png" alt="Stochastik Live Emblem" width="210" />
-  <h1>Stochastik Live 🎲📊</h1>
+  <h1>Stochastik Live 📊</h1>
   <p><strong>Real-Time Classroom Probability & Statistics</strong></p>
 
 [![CI](https://github.com/0xAdlerauge/stochastik-live/actions/workflows/ci.yml/badge.svg)](https://github.com/0xAdlerauge/stochastik-live/actions/workflows/ci.yml)
